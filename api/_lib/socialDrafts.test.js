@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildXDrafts, fleetDraft, insiderDraft, milestoneDrafts, moversDraft, newsletterDraft, oddsDraft, trackedLink, xIntentUrl, xLength } from './socialDrafts.js';
+import { buildXDrafts, fleetDraft, insiderDraft, milestoneDrafts, moversDraft, newsletterDraft, oddsDraft, personName, trackedLink, xIntentUrl, xLength } from './socialDrafts.js';
 
 const NOW = Date.parse('2026-09-28T10:30:00Z');
 
@@ -16,9 +16,9 @@ const snapshot = {
     ],
     uranium: { price: 82.5 },
     insiderTrades: [
-      { ticker: 'CCJ', filer: 'Jane Doe', title: 'Director', transactionCode: 'A', shares: 90000, pricePerShare: 0, totalValue: null, date: '2026-09-26' },
-      { ticker: 'UEC', filer: 'John Roe', title: 'CEO', transactionCode: 'P', shares: 25000, pricePerShare: 9.4, totalValue: 235000, date: '2026-09-25' },
-      { ticker: 'DNN', filer: 'Old Buyer', title: 'CFO', transactionCode: 'P', shares: 900000, pricePerShare: 2.6, totalValue: 2340000, date: '2026-08-01' },
+      { ticker: 'CCJ', filer: 'Doe Jane', title: 'Director', transactionCode: 'A', shares: 90000, pricePerShare: 0, totalValue: null, date: '2026-09-26' },
+      { ticker: 'UEC', filer: 'Roe John', title: 'CEO', transactionCode: 'P', shares: 25000, pricePerShare: 9.4, totalValue: 235000, date: '2026-09-25' },
+      { ticker: 'DNN', filer: 'Buyer Old', title: 'CFO', transactionCode: 'P', shares: 900000, pricePerShare: 2.6, totalValue: 2340000, date: '2026-08-01' },
     ],
     predictionMarkets: [
       { question: 'Iran agrees to end enrichment by December 31?', source: 'polymarket', yesPrice: 0.1, volume: 1800000 },
@@ -106,15 +106,44 @@ describe('X drafts', () => {
 
   it('only posts recent open-market buys, never grants', () => {
     const { text, card } = insiderDraft(snapshot, { now: NOW });
-    expect(text).toContain('John Roe, CEO bought 25,000 shares at $9.40');
+    expect(text).toContain('John Roe, CEO, bought 25,000 shares at $9.40');
     expect(text).not.toContain('Jane Doe');
     expect(text).not.toContain('Old Buyer');
     expect(card).toMatchObject({ ticker: 'UEC', date: 'Sep 25', value: '$235K' });
   });
 
+  it('adds up the lots of one purchase', () => {
+    const lot = { ticker: 'GEV', filer: 'ANGEL STEPHEN F', title: 'Director', transactionCode: 'P', date: '2026-09-25' };
+    const insiderTrades = [
+      { ...lot, shares: 80, pricePerShare: 690.56, totalValue: 55244.8 },
+      { ...lot, shares: 412, pricePerShare: 694.25, totalValue: 286031 },
+      { ...lot, shares: 1008, pricePerShare: 696.25, totalValue: 701820 },
+    ];
+    const { text, card } = insiderDraft({ entities: { insiderTrades } }, { now: NOW });
+    expect(text).toContain('Stephen F Angel, Director, bought 1,500 shares at an average of $695.40 ($1.0M) on the open market on Sep 25');
+    expect(card).toMatchObject({ filer: 'Stephen F Angel', shares: 1500, value: '$1.0M' });
+  });
+
+  it('puts SEC names in reading order only when that is safe', () => {
+    expect(personName('Abraham Spencer')).toBe('Spencer Abraham');
+    expect(personName('VAN DER BERG JOHN')).toBe('Van Der Berg John');
+    expect(personName('Sprott Inc')).toBe('Sprott Inc');
+  });
+
+  it('stops repeating a purchase after its first days', () => {
+    expect(insiderDraft(snapshot, { now: Date.parse('2026-10-02T10:30:00Z') })).toBeNull();
+  });
+
+  it('leaves out prediction markets that are not about nuclear', () => {
+    const offTopic = { question: 'Will no qualifying US-Iran senior diplomatic meeting take place by December 31, 2026?', source: 'polymarket', yesPrice: 0.97, volume: 9e9 };
+    const onTopic = snapshot.entities.predictionMarkets;
+    expect(oddsDraft({ entities: { predictionMarkets: [offTopic, ...onTopic] } }).text).toContain('Iran agrees to end enrichment');
+    expect(oddsDraft({ entities: { predictionMarkets: [offTopic] } })).toBeNull();
+  });
+
   it('tones down all-caps SEC job titles', () => {
     const loud = { entities: { insiderTrades: [{ ticker: 'URG', filer: 'Walle Jade', title: 'VICE PRESIDENT FINANCE', transactionCode: 'P', shares: 1, date: '2026-09-27' }] } };
-    expect(insiderDraft(loud, { now: NOW }).text).toContain('Walle Jade, Vice President Finance bought');
+    expect(insiderDraft(loud, { now: NOW }).text).toContain('Jade Walle, Vice President Finance, bought');
     const ceo = { entities: { insiderTrades: [{ ...loud.entities.insiderTrades[0], title: 'CEO AND DIRECTOR' }] } };
     expect(insiderDraft(ceo, { now: NOW }).card.title).toBe('CEO And Director');
   });

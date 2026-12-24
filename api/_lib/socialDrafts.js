@@ -119,28 +119,59 @@ export function fleetDraft(fleet, { now = Date.now() } = {}) {
   };
 }
 
-export function insiderDraft(snapshot, { now = Date.now(), days = 10 } = {}) {
+// SEC filings list people as "LAST FIRST M". Only the two shapes that are safe
+// to flip are flipped; longer names and companies stay as filed.
+const COMPANY_RE = /\b(inc|corp|llc|ltd|lp|plc|trust|fund|capital|holdings|partners|group)\b/i;
+export function personName(filer) {
+  const parts = String(filer || "").trim().split(/\s+/);
+  if (COMPANY_RE.test(filer || "")) return parts.join(" ");
+  const flip = parts.length === 2 || (parts.length === 3 && /^[A-Z]\.?$/i.test(parts[2]));
+  return titleCase((flip ? [...parts.slice(1), parts[0]] : parts).join(" "));
+}
+
+// One purchase is often filed as several lots at different prices. Adds up the
+// lots for the same person, company and day so the post states the whole buy.
+function combineLots(trades) {
+  const buys = new Map();
+  for (const t of trades) {
+    const key = `${t.ticker}|${t.filer}|${t.date}`;
+    buys.set(key, [...(buys.get(key) || []), t]);
+  }
+  return [...buys.values()].map((lots) => {
+    const shares = lots.reduce((sum, t) => sum + (Number(t.shares) || 0), 0);
+    const priced = lots.every((t) => Number(t.totalValue) > 0);
+    const totalValue = priced ? lots.reduce((sum, t) => sum + Number(t.totalValue), 0) : null;
+    const average = priced && shares ? totalValue / shares : null;
+    return { ...lots[0], shares, totalValue, pricePerShare: lots.length === 1 ? lots[0].pricePerShare : average, lots: lots.length };
+  });
+}
+
+// Form 4s are due within two business days, so a 6-day window catches each buy
+// once it is filed without repeating the same one all week.
+export function insiderDraft(snapshot, { now = Date.now(), days = 6 } = {}) {
   const cutoff = now - days * 86400000;
-  const buys = (snapshot?.entities?.insiderTrades || [])
-    .filter((t) => t.transactionCode === "P" && Date.parse(t.date) >= cutoff)
-    .sort((a, b) => (b.totalValue || 0) - (a.totalValue || 0));
-  const top = buys[0];
+  const recent = (snapshot?.entities?.insiderTrades || [])
+    .filter((t) => t.transactionCode === "P" && Date.parse(t.date) >= cutoff);
+  const top = combineLots(recent).sort((a, b) => (b.totalValue || 0) - (a.totalValue || 0))[0];
   if (!top) return null;
 
-  const who = [top.filer, titleCase(top.title)].filter(Boolean).join(", ");
-  const price = top.pricePerShare ? ` at $${Number(top.pricePerShare).toFixed(2)}` : "";
+  const name = personName(top.filer);
+  const title = titleCase(top.title) || "";
+  const who = [name, title].filter(Boolean).join(", ");
+  const price = top.pricePerShare ? ` at ${top.lots > 1 ? "an average of " : ""}$${Number(top.pricePerShare).toFixed(2)}` : "";
   const value = top.totalValue ? ` (${fmtUsd(top.totalValue)})` : "";
-  const text = `An insider is buying $${top.ticker} with their own money.\n\n${who} bought ${Number(top.shares).toLocaleString("en-US")} shares${price}${value} on the open market, per an SEC Form 4 dated ${top.date}.\n\nSignal, or noise?`;
+  const tradeDay = new Date(`${top.date}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const text = `An insider bought $${top.ticker} with their own money.\n\n${who}, bought ${Number(top.shares).toLocaleString("en-US")} shares${price}${value} on the open market on ${tradeDay}, per an SEC Form 4.\n\nSignal, or noise?`;
   return {
     kind: "Insider buy",
     text: clip(text),
     reply: linkReply("We track every Form 4 filed by nuclear and uranium insiders in the terminal (7-day free trial):", "/terminal", "insider-buy"),
     card: {
       type: "insider",
-      date: new Date(`${top.date}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }),
+      date: tradeDay,
       ticker: top.ticker,
-      filer: top.filer || "",
-      title: titleCase(top.title) || "",
+      filer: name,
+      title,
       shares: Number(top.shares) || 0,
       price: top.pricePerShare ? Number(top.pricePerShare) : null,
       value: top.totalValue ? fmtUsd(top.totalValue) : null,
@@ -148,9 +179,13 @@ export function insiderDraft(snapshot, { now = Date.now(), days = 10 } = {}) {
   };
 }
 
+// The question itself must be about nuclear: Polymarket's "nuclear" tag also
+// covers general US-Iran diplomacy.
+const ON_TOPIC_RE = /nuclear|uranium|reactor|enrich|\bSMRs?\b|fusion|\bNRC\b/i;
+
 export function oddsDraft(snapshot) {
   const markets = (snapshot?.entities?.predictionMarkets || [])
-    .filter((m) => m.question && Number.isFinite(m.yesPrice) && m.yesPrice > 0.02 && m.yesPrice < 0.98)
+    .filter((m) => m.question && ON_TOPIC_RE.test(m.question) && Number.isFinite(m.yesPrice) && m.yesPrice > 0.02 && m.yesPrice < 0.98)
     .sort((a, b) => (b.volume || 0) - (a.volume || 0));
   const top = markets[0];
   if (!top) return null;
