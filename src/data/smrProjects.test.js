@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { SMR_PROJECTS, SMR_REVIEWED_AT, SMR_STATUS_ORDER, compareSmrProjects } from './smrProjects.js';
+import { NUCLEAR_PLANTS } from './plants.js';
 
 const page = (slug) => readFileSync(`public/${slug}/index.html`, 'utf8');
 
@@ -13,6 +14,12 @@ describe('SMR project list', () => {
       expect(SMR_STATUS_ORDER).toContain(p.status);
       expect(p.year === null || Number.isInteger(p.year)).toBe(true);
     });
+  });
+
+  // The terminal builds project ids from names in both lists.
+  it('never shares a name with a plant', () => {
+    const plants = new Set(NUCLEAR_PLANTS.map((p) => p.name));
+    expect(SMR_PROJECTS.filter((p) => plants.has(p.name))).toEqual([]);
   });
 
   it('sorts by stage, then date, with undated projects last', () => {
