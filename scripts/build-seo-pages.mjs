@@ -10,7 +10,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { STOCKS_BASE, STOCK_GROUPS } from "../src/data/constants.js";
-import { SMR_PROJECTS } from "../src/data/smrProjects.js";
+import { SMR_PROJECTS, SMR_REVIEWED_AT, compareSmrProjects } from "../src/data/smrProjects.js";
 
 const SITE = "https://thenuclearpulse.com";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
@@ -114,6 +114,8 @@ ${faqLd}
 </div>
 <script src="/attribution.js"></script>
 <script src="/seo/live.js" defer></script>
+<!-- Same Vercel Web Analytics script the app loads through @vercel/analytics. -->
+<script src="/_vercel/insights/script.js" defer></script>
 </body>
 </html>
 `;
@@ -157,7 +159,7 @@ const SMR_ORDER = ["Operational", "Construction", "Licensed", "Licensing", "Desi
 const SMR_COLOR = { Operational: "#4ade80", Construction: "#fbbf24", Licensed: "#60a5fa", Licensing: "#a78bfa", Design: "#b3a489" };
 
 function smrTrackerPage() {
-  const projects = [...SMR_PROJECTS].sort((a, b) => SMR_ORDER.indexOf(a.status) - SMR_ORDER.indexOf(b.status) || a.year - b.year);
+  const projects = [...SMR_PROJECTS].sort(compareSmrProjects);
   const count = (status) => projects.filter((p) => p.status === status).length;
   const main = `
     <div class="stats">
@@ -166,7 +168,7 @@ function smrTrackerPage() {
     <div class="table-wrap"><table>
       <thead><tr><th>Design</th><th>Developer</th><th>Country</th><th>Type</th><th class="num">Capacity</th><th class="num">Target</th><th>Status</th></tr></thead>
       <tbody>
-        ${projects.map((p) => `<tr><td><strong>${esc(p.name)}</strong><span class="desc">${esc(p.desc)}</span></td><td>${esc(p.company)}</td><td>${esc(p.country)}</td><td>${esc(p.type)}</td><td class="num">${esc(p.capacity)} MW</td><td class="num">${esc(p.year)}</td><td><span class="pill" style="color:${SMR_COLOR[p.status] || "#b3a489"}">${esc(p.status)}</span></td></tr>`).join("\n        ")}
+        ${projects.map((p) => `<tr><td><strong>${esc(p.name)}</strong><span class="desc">${esc(p.desc)}</span></td><td>${esc(p.company)}</td><td>${esc(p.country)}</td><td>${esc(p.type)}</td><td class="num">${esc(p.capacity)} MW</td><td class="num">${esc(p.year ?? "TBD")}</td><td><span class="pill" style="color:${SMR_COLOR[p.status] || "#b3a489"}">${esc(p.status)}</span></td></tr>`).join("\n        ")}
       </tbody>
     </table></div>`;
 
@@ -177,13 +179,13 @@ function smrTrackerPage() {
     h1: `Small modular reactor <em>tracker</em>`,
     body: {
       intro: `<p>Where every major small modular reactor actually stands: which are producing power, which are being built, which have regulatory approval, and which are still designs. ${projects.length} projects, sorted from furthest along to earliest stage.</p>
-      <p class="meta">Updated ${BUILT}</p>`,
+      <p class="meta">Last checked ${SMR_REVIEWED_AT}</p>`,
       main,
     },
     faq: [
       ["What is a small modular reactor?", "An SMR is a nuclear reactor of roughly 300 MW or less, designed to be built largely in factories and shipped to site. The goal is lower upfront cost and faster, more repeatable construction than large reactors."],
-      ["Are any SMRs operating today?", `Yes. ${projects.filter((p) => p.status === "Operational").map((p) => `${p.name} (${p.country})`).join(" and ")} are operating. Most Western designs are still in licensing or construction.`],
-      ["Which SMR is closest to operation in North America?", "Ontario Power Generation's BWRX-300 at the Darlington site in Canada is the most advanced grid-scale SMR project in North America. In the US, TerraPower's Natrium in Wyoming is under construction."],
+      ["Are any SMRs operating today?", "Yes. China's HTR-PM has been in commercial operation since December 2023, and Russia's RITM-200 reactors power its newest nuclear icebreakers. Most Western designs are still in licensing or construction."],
+      ["Which SMR is closest to operation in North America?", "Ontario Power Generation's BWRX-300 at the Darlington site in Canada has been under construction since 2025, but OPG said in November 2026 that it will miss its October 2030 target and has not set a new date. In the US, TerraPower's Natrium in Wyoming and Kairos Power's Hermes 2 in Tennessee started construction in 2026, both with 2030 targets."],
     ],
   });
 }
