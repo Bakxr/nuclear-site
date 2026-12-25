@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createCheckoutSession, createPortalSession } from "../../services/billingAPI.js";
 import { STOCKS_BASE } from "../../data/constants.js";
 import { useTerminalAccess } from "./context.jsx";
@@ -7,6 +7,9 @@ import "./access.css";
 
 // Mirrors TRIAL_DAYS in api/_lib/billing.js; the server decides eligibility.
 const TRIAL_DAYS = 7;
+
+const SYNC_INTERVAL_MS = 2000;
+const SYNC_ATTEMPTS = 15;
 
 const PLAN_OPTIONS = [
   { interval: "month", name: "Monthly", price: 19, cadence: "/mo", note: "Billed monthly. Cancel anytime." },
@@ -39,9 +42,18 @@ function formatPeriodEnd(value) {
   return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 }
 
-function buildStatusNotice({ checkout, billing, membership }) {
+function friendlyCodeError(error) {
+  const message = error?.message || "";
+  if (/expired|invalid/i.test(message)) return "That code is wrong or has expired. Check it, or tap Resend code for a new one.";
+  return message || "That code could not be verified.";
+}
+
+function buildStatusNotice({ checkout, billing, membership, syncSlow }) {
+  if (checkout === "success" && syncSlow) {
+    return { tone: "warning", text: "Your payment went through, but access is taking longer than usual to switch on. Check again in a minute. If it still isn't open, email support@thenuclearpulse.com." };
+  }
   if (checkout === "success") {
-    return { tone: "success", text: "Payment completed. We are syncing terminal access to your account now." };
+    return { tone: "success", text: "Payment received. Your terminal will open here in a few seconds." };
   }
   if (checkout === "cancelled") {
     return { tone: "warning", text: "Checkout was canceled. Your account is still ready whenever you want to activate access." };
@@ -99,6 +111,7 @@ export default function TerminalAccessPage({ onExitTerminal }) {
     isConfigured,
     membership,
     membershipError,
+    membershipLoading,
     refreshMembership,
     sendOtp,
     signOut,
@@ -114,8 +127,10 @@ export default function TerminalAccessPage({ onExitTerminal }) {
   const [billingBusy, setBillingBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [syncSlow, setSyncSlow] = useState(false);
+  const syncAttempts = useRef(0);
   const queryState = useMemo(() => getQueryState(), []);
-  const statusNotice = useMemo(() => buildStatusNotice({ ...queryState, membership }), [membership, queryState]);
+  const statusNotice = useMemo(() => buildStatusNotice({ ...queryState, membership, syncSlow }), [membership, queryState, syncSlow]);
 
   useEffect(() => {
     if (user?.email) {
@@ -123,40 +138,31 @@ export default function TerminalAccessPage({ onExitTerminal }) {
     }
   }, [user]);
 
+  // After payment, Stripe's webhook switches access on, usually within seconds.
+  // Check quietly for a while, then say plainly that it is taking longer.
+  const awaitingAccess = queryState.checkout === "success" && Boolean(user) && !membershipLoading && accessState !== "active";
   useEffect(() => {
-    if (queryState.checkout !== "success" || !user || accessState === "active") return undefined;
+    if (!awaitingAccess || syncSlow) return undefined;
 
-    let cancelled = false;
-    let attempts = 0;
-
-    const poll = async () => {
-      attempts += 1;
-      try {
-        const nextMembership = await refreshMembership();
-        if (!cancelled && nextMembership?.terminal_access) {
-          setSuccessMessage("Terminal access is active. Opening your workspace now.");
-        }
-      } catch {
-        if (!cancelled) {
-          setErrorMessage("Payment succeeded, but access sync is still catching up. Refresh in a moment if needed.");
-        }
-      }
+    const poll = () => {
+      if (syncAttempts.current >= SYNC_ATTEMPTS) return;
+      syncAttempts.current += 1;
+      refreshMembership().catch(() => {});
+      if (syncAttempts.current >= SYNC_ATTEMPTS) setSyncSlow(true);
     };
 
-    poll();
-    const timer = window.setInterval(() => {
-      if (attempts >= 8) {
-        window.clearInterval(timer);
-        return;
-      }
-      poll();
-    }, 2000);
-
+    const first = window.setTimeout(poll, 0);
+    const timer = window.setInterval(poll, SYNC_INTERVAL_MS);
     return () => {
-      cancelled = true;
+      window.clearTimeout(first);
       window.clearInterval(timer);
     };
-  }, [accessState, queryState.checkout, refreshMembership, user]);
+  }, [awaitingAccess, refreshMembership, syncSlow]);
+
+  function handleCheckAgain() {
+    syncAttempts.current = 0;
+    setSyncSlow(false);
+  }
 
   async function handleSendCode(event) {
     event?.preventDefault();
@@ -198,7 +204,7 @@ export default function TerminalAccessPage({ onExitTerminal }) {
       setSuccessMessage("You're signed in. Choose a plan to activate the terminal.");
       setCode("");
     } catch (error) {
-      setErrorMessage(error.message || "That code could not be verified.");
+      setErrorMessage(friendlyCodeError(error));
     } finally {
       setAuthBusy(false);
     }
@@ -336,6 +342,9 @@ export default function TerminalAccessPage({ onExitTerminal }) {
             ))}
           </ol>
 
+          {errorMessage ? <div className="npa-notice" data-tone="warning" role="alert">{errorMessage}</div> : null}
+          {successMessage ? <div className="npa-notice" data-tone="success" role="status">{successMessage}</div> : null}
+
           {!user ? (
             <form className="npa-form" onSubmit={otpSent ? handleVerifyCode : handleSendCode}>
               <label className="npa-field">
@@ -380,9 +389,13 @@ export default function TerminalAccessPage({ onExitTerminal }) {
             </form>
           ) : (
             <div className="npa-form">
-              <button type="button" className="npa-cta" onClick={handleCheckout} disabled={billingBusy}>
+              <button type="button" className="npa-cta" onClick={awaitingAccess ? handleCheckAgain : handleCheckout} disabled={billingBusy || membershipLoading || (awaitingAccess && !syncSlow)}>
                 {billingBusy
                   ? "Opening secure checkout…"
+                  : membershipLoading
+                    ? "Checking your account…"
+                  : awaitingAccess
+                    ? syncSlow ? "Check again" : "Switching on your access…"
                   : trialEligible
                     ? `Start ${TRIAL_DAYS}-day free trial`
                     : lapsed
@@ -400,9 +413,6 @@ export default function TerminalAccessPage({ onExitTerminal }) {
               </div>
             </div>
           )}
-
-          {errorMessage ? <div className="npa-notice" data-tone="warning" role="alert">{errorMessage}</div> : null}
-          {successMessage ? <div className="npa-notice" data-tone="success" role="status">{successMessage}</div> : null}
 
           <ul className="npa-assure">
             {trialEligible ? <li>Cancel within {TRIAL_DAYS} days and you won't be charged</li> : null}

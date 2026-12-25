@@ -125,6 +125,9 @@
 .np-mast-nav-links .is-active {
   border-bottom-color: var(--np-accent);
 }
+.np-mast-nav-short {
+  display: none;
+}
 .np-mast-search {
   position: relative;
   flex: 0 1 220px;
@@ -160,7 +163,26 @@
     margin-top: 12px;
   }
   .np-mast-nav-links {
-    justify-content: flex-start;
+    justify-content: space-between;
+    gap: 2px 8px;
+  }
+  .np-mast-nav-links a,
+  .np-mast-nav-links button {
+    font-size: 13.5px;
+  }
+  .np-mast-nav-full,
+  .np-search-keys {
+    display: none;
+  }
+  .np-mast-nav-short {
+    display: inline;
+  }
+  /* The input sits inside the page margins, so the results do too. */
+  .np-mast-search--mobile .np-search-results {
+    left: var(--np-section-x) !important;
+    right: var(--np-section-x) !important;
+    width: auto !important;
+    max-height: 60dvh !important;
   }
   .np-mast-search {
     display: none;

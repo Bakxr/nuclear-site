@@ -105,6 +105,7 @@ tests/              Vitest setup
 - 2026-10-27: Audit pass — alerts/watchlist inserts require an active membership at the RLS level and the alert cron skips lapsed members; security headers + CSP in `vercel.json` (no inline scripts on pages: the theme bootstrap is `public/theme-init.js`); newsletter double opt-in; news "why it matters" lines written by Claude (`api/_lib/newsTakes.js`, cached by URL) instead of canned text; feed health in the owner's morning email; `/api/news` CDN-cached; uranium SPUT row validated + daily change.
 
 - 2026-12-25: First visit pass — sign-up band under the nav plus a live preview of the Sunday email. `personalizeWeekly` (email) and `BriefingPreview` (site) share `pickFront` and `weekChange`; change them together, because the forms promise what the email sends. Quotes carry `asOf`: say "today" only through `quoteDay`.
+  - `accessState` is "loading" only for a user's first membership lookup. Re-reads (token refresh, tab focus, the post-checkout poll) are silent; making them count as loading unmounts the page and turned that poll into an endless loop.
 
 ## Design system ("Broadsheet", 2026-10)
 

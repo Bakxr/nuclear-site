@@ -854,11 +854,8 @@ video {
   .np-data-value {
     font-size: 11px !important;
   }
-  .np-data-shell {
-    border-radius: 18px !important;
-  }
   .np-data-toolbar {
-    padding: 16px !important;
+    padding: 16px 0 !important;
   }
   .np-data-pill,
   .np-data-chip {

@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -96,6 +96,43 @@ describe('TerminalAccessPage', () => {
 
     await waitFor(() => {
       expect(createCheckoutSession).toHaveBeenCalledWith('month', 'jwt-token');
+    });
+  });
+
+  describe('after payment', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      window.history.replaceState({}, '', '/terminal?checkout=success');
+      accessContext.accessState = 'inactive';
+      accessContext.user = { email: 'person@example.com' };
+      accessContext.refreshMembership.mockResolvedValue(null);
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      window.history.replaceState({}, '', '/');
+    });
+
+    it('checks for access every two seconds and offers no second checkout meanwhile', async () => {
+      render(<TerminalAccessPage onExitTerminal={vi.fn()} />);
+      await act(() => vi.advanceTimersByTimeAsync(5000));
+
+      expect(accessContext.refreshMembership).toHaveBeenCalledTimes(3);
+      expect(screen.getByRole('button', { name: /Switching on your access/i })).toBeDisabled();
+      expect(screen.queryByRole('button', { name: /free trial/i })).not.toBeInTheDocument();
+    });
+
+    it('stops checking after a while, says so, and lets the reader check again', async () => {
+      render(<TerminalAccessPage onExitTerminal={vi.fn()} />);
+      await act(() => vi.advanceTimersByTimeAsync(120000));
+
+      const calls = accessContext.refreshMembership.mock.calls.length;
+      expect(calls).toBe(15);
+      expect(screen.getByText(/taking longer than usual/i)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: /Check again/i }));
+      await act(() => vi.advanceTimersByTimeAsync(10));
+      expect(accessContext.refreshMembership).toHaveBeenCalledTimes(calls + 1);
+      expect(createCheckoutSession).not.toHaveBeenCalled();
     });
   });
 });
