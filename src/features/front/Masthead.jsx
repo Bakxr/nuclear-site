@@ -94,7 +94,7 @@ export default function Masthead({
 
       <div className="np-mast-title">
         <a href="/" onClick={(e) => { e.preventDefault(); onView("home"); }}>Nuclear Pulse</a>
-        <div className="np-mast-tagline">Reactors · Uranium · Markets · Policy — from primary sources, every day</div>
+        <div className="np-mast-tagline">Nuclear power, uranium and the companies behind them, tracked daily</div>
       </div>
 
       <nav className="np-mast-nav" aria-label="Sections">

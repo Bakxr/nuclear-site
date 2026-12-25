@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchPredictionTeaser } from "../services/predictionsAPI.js";
+import { formatProbability } from "../features/terminal/marketTopic.js";
 
 function formatVolume(volume) {
   if (!Number.isFinite(volume) || volume <= 0) return null;
@@ -59,7 +60,7 @@ export default function TerminalEditorialStrip({ onOpenTerminal }) {
                 <td className="np-odds-meta">{market.source === "kalshi" ? "Kalshi" : "Polymarket"}</td>
                 <td className="np-odds-meta np-num">{formatVolume(market.volume) || "—"}</td>
                 <td className="np-odds-meta">{formatEndDate(market.endDate) || "—"}</td>
-                <td className="np-num np-odds-yes">{Math.round(market.yesPrice * 100)}%</td>
+                <td className="np-num np-odds-yes">{formatProbability(market.yesPrice)}</td>
               </tr>
             ))}
           </tbody>

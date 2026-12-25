@@ -165,9 +165,47 @@ describe('snapshot stock lookups used by emails and alerts', async () => {
   const { personalizeDaily, personalizeWeekly } = await import('./dispatch.js');
   const { buildSnapshotIndex, evaluateAlert } = await import('./alerts.js');
 
-  it('weekly movers come from marketInstruments and skip missing quotes', () => {
-    const { movers } = personalizeWeekly(snapshot);
-    expect(movers.map((m) => m.ticker)).toEqual(['OKLO', 'SMR', 'LEU']);
+  // Six closes: a week's move that is nothing like the last day's.
+  const closes = (...prices) => prices.map((price) => ({ price }));
+  const week = {
+    entities: {
+      ...snapshot.entities,
+      marketInstruments: [
+        { ticker: 'OKLO', price: 38, pct: 6.24, history: closes(38, 38, 38, 38, 38, 38) },
+        { ticker: 'SMR', price: 8, pct: -0.1, history: closes(10, 9, 9, 8.5, 8.2) },
+        { ticker: 'CCJ', price: 88, pct: 9, history: [] },
+        { ticker: 'NOQUOTE', price: 0, pct: 0, history: closes(1, 1, 1, 1, 1) },
+      ],
+      newsArticles: [
+        { title: 'Newest but minor', url: 'https://x/1', tag: 'Policy', sourceName: 'A', engagementScore: 10, pubDate: '2026-09-28T09:00:00Z', related: [] },
+        { title: 'Carried widely', url: 'https://x/2', tag: 'Markets', sourceName: 'B', engagementScore: 40, pubDate: '2026-09-27T20:00:00Z', related: [{ source: 'C' }] },
+        { title: 'Third story', url: 'https://x/3', tag: 'Safety', sourceName: 'D', engagementScore: 20, pubDate: '2026-09-27T21:00:00Z', related: [] },
+      ],
+    },
+  };
+
+  it('weekly movers rank by the week, not the day, and skip stocks without history', () => {
+    const { movers } = personalizeWeekly(week, { now: NOW });
+    expect(movers.map((m) => m.ticker)).toEqual(['SMR', 'OKLO']);
+    expect(movers[0].pct).toBeCloseTo(-20);
+  });
+
+  it('weekly email leads with the main story, credits sources and lists only open-market buys', async () => {
+    const { buildWeeklyEmail } = await import('./emailTemplates.js');
+    const { subject, text, html } = buildWeeklyEmail(personalizeWeekly(week, { now: NOW }));
+    expect(subject).toBe('The week in nuclear: uranium $82.50, SMR -20.00%');
+    expect(text.indexOf('Carried widely (B, C)')).toBeGreaterThan(0);
+    expect(text.indexOf('Carried widely')).toBeLessThan(text.indexOf('Newest but minor'));
+    expect(text).toContain('John Roe bought 25,000 UEC shares for $235,000');
+    expect(text).not.toContain('90,000');
+    expect(html).toContain('Biggest stock moves, past week');
+  });
+
+  it('weekly email leaves out empty sections', async () => {
+    const { buildWeeklyEmail } = await import('./emailTemplates.js');
+    const { subject, text } = buildWeeklyEmail(personalizeWeekly({ entities: {} }, { now: NOW }));
+    expect(subject).toBe('The week in nuclear');
+    expect(text).toBe('');
   });
 
   it('daily brief matches watchlist entity ids like market:ccj', () => {

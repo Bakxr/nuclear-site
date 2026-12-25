@@ -900,19 +900,6 @@ video {
   }
 
 
-  /* Newsletter — stacked */
-  .np-newsletter-row {
-    flex-direction: column !important;
-  }
-  .np-newsletter-row input {
-    border-radius: 6px 6px 0 0 !important;
-    border-right: 1px solid var(--np-border-strong) !important;
-    width: 100% !important;
-  }
-  .np-newsletter-row button {
-    border-radius: 0 0 6px 6px !important;
-    width: 100% !important;
-  }
 }
 
 /* Hero call to action: newsletter form plus a quiet terminal link */

@@ -17,7 +17,7 @@ src/                React app
   App.jsx           Editorial shell (~1.6k LOC), being incrementally split into features/
   features/access/  Auth + membership state (context.jsx is the source of truth)
   features/news/    useNewsFeed (live /api/news with curated fallback)
-  features/newsletter/ useNewsletter (all sign-up forms + popup rules), NewsletterCapture
+  features/newsletter/ useNewsletter (all sign-up forms + popup rules), SignupBand (under the nav), BriefingPreview (live look at the Sunday email), NewsletterCapture
   features/terminal Terminal UI, selectors
   components/       Globe.jsx is its own beast (~950 LOC, Three.js + raycaster)
   services/         Client-side fetchers
@@ -103,6 +103,8 @@ tests/              Vitest setup
 - 2026-05-13: Security pass — locked down `revalidate` token requirement, rewrote `request-otp` to drop user enumeration, replaced in-memory rate limiter with Supabase-backed limiter, tightened `/api/market/quotes`, fixed `news.js` error leak, switched unsubscribe HMAC to dedicated `UNSUBSCRIBE_SECRET`, added in-flight dedup for terminal snapshot.
 
 - 2026-10-27: Audit pass — alerts/watchlist inserts require an active membership at the RLS level and the alert cron skips lapsed members; security headers + CSP in `vercel.json` (no inline scripts on pages: the theme bootstrap is `public/theme-init.js`); newsletter double opt-in; news "why it matters" lines written by Claude (`api/_lib/newsTakes.js`, cached by URL) instead of canned text; feed health in the owner's morning email; `/api/news` CDN-cached; uranium SPUT row validated + daily change.
+
+- 2026-12-25: First visit pass — sign-up band under the nav plus a live preview of the Sunday email. `personalizeWeekly` (email) and `BriefingPreview` (site) share `pickFront` and `weekChange`; change them together, because the forms promise what the email sends. Quotes carry `asOf`: say "today" only through `quoteDay`.
 
 ## Design system ("Broadsheet", 2026-10)
 

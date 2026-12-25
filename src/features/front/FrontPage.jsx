@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import ErrorBoundary from "../../components/ErrorBoundary.jsx";
-import NewsletterCapture from "../newsletter/NewsletterCapture.jsx";
+import { quoteDay } from "./marketsData.js";
 import { joinSources, pickFront, tidyExcerpt } from "./pickFront.js";
 import { useFrontSignals } from "./useFrontSignals.js";
 
@@ -50,7 +50,6 @@ export default function FrontPage({
   stocks,
   onOpenStock,
   onShowWire,
-  newsletter,
 }) {
   const { uranium, fleet } = useFrontSignals();
   const { lead, secondary } = useMemo(() => pickFront(news), [news]);
@@ -58,6 +57,8 @@ export default function FrontPage({
     () => (stocks || []).filter((s) => s.price > 0).sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct)).slice(0, 3),
     [stocks],
   );
+  const day = quoteDay(stocks);
+  const moversLabel = `Biggest stock moves${day ? `, ${day}` : ""}`;
   const liveCount = (news || []).filter((n) => !n._isFallback).length;
   const sourceCount = new Set((news || []).flatMap((n) => [n.source, ...(n.related || []).map((r) => r.source)])).size;
 
@@ -69,28 +70,28 @@ export default function FrontPage({
             <div className="np-lead"><div className="np-kicker">Live feeds are catching up</div><p className="np-lead-dek">The latest stories will appear here shortly.</p></div>
           )}
 
-          <aside className="np-rail" aria-label="Today in numbers">
-            <div className="np-rail-head">Today in numbers</div>
+          <aside className="np-rail" aria-label="The numbers">
+            <div className="np-rail-head">The numbers</div>
             <div>
-              <div className="np-reading-label">Uranium, U₃O₈ per lb</div>
+              <div className="np-reading-label">Uranium, per pound</div>
               <div className="np-reading-value">
                 <strong>{uranium ? `$${uranium.pricePerLb.toFixed(2)}` : "—"}</strong>
                 {uranium && Number.isFinite(uranium.changePct) ? (
                   <span className={`np-num ${uranium.changePct >= 0 ? "np-up" : "np-down"}`}>{signed(uranium.changePct, 1)}</span>
                 ) : null}
-                <small>{uranium?.source ? "Sprott SPUT NAV" : ""}</small>
+                <small>{uranium?.source ? "from Sprott's uranium trust" : ""}</small>
               </div>
             </div>
             <div>
               <div className="np-reading-label">US reactors online</div>
               <div className="np-reading-value">
                 <strong>{fleet ? <>{fleet.online}<span style={{ fontSize: 24, color: "var(--np-text-faint)" }}>/{fleet.total}</span></> : "—"}</strong>
-                {fleet ? <small>fleet avg {fleet.avgPower}% · NRC {fleet.reportDate}</small> : null}
+                {fleet ? <small>running at {fleet.avgPower}% power on average, NRC {fleet.reportDate}</small> : null}
               </div>
             </div>
             {movers.length ? (
               <div>
-                <div className="np-reading-label" style={{ marginBottom: 6 }}>Biggest moves today</div>
+                <div className="np-reading-label" style={{ marginBottom: 6 }}>{moversLabel}</div>
                 {movers.map((s) => (
                   <button key={s.ticker} type="button" className="np-mover" onClick={() => onOpenStock(s)}>
                     <span><b>{s.ticker}</b> <span style={{ color: "var(--np-text-faint)" }}>{s.name}</span></span>
@@ -99,26 +100,6 @@ export default function FrontPage({
                 ))}
               </div>
             ) : null}
-            <div className="np-signup">
-              <p className="np-signup-title">The week in nuclear, every Sunday.</p>
-              <NewsletterCapture
-                surface="front"
-                form={newsletter.forms.hero}
-                success={newsletter.isSubscribed}
-                successMessage="Almost there. Check your inbox and click the link to confirm."
-                onEmailChange={(_, value) => newsletter.handleEmailChange("hero", value)}
-                onWebsiteChange={(_, value) => newsletter.handleWebsiteChange("hero", value)}
-                onSubmit={() => newsletter.handleSubscribe("hero")}
-                buttonLabel="Subscribe"
-                placeholder="you@company.com"
-                note="Free. Unsubscribe anytime."
-                inputStyle={{ width: "100%", background: "var(--np-bg)", color: "var(--np-text)", borderColor: "transparent" }}
-                buttonStyle={{ background: "var(--np-accent)", color: "var(--np-on-accent)" }}
-                successStyle={{ color: "var(--np-bg)" }}
-                errorStyle={{ color: "var(--np-bg)" }}
-                noteStyle={{ color: "var(--np-bg)", opacity: 0.8 }}
-              />
-            </div>
           </aside>
         </div>
 

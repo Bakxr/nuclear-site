@@ -1,6 +1,6 @@
 import ErrorBoundary from "../../components/ErrorBoundary.jsx";
 import { SectionHeader } from "../sections/shared.jsx";
-import { SESSIONS, recentCloses, sparkPoints } from "./marketsData.js";
+import { SESSIONS, quoteDay, recentCloses, sparkPoints } from "./marketsData.js";
 
 function monthChange(closes) {
   if (closes.length < 2) return null;
@@ -19,13 +19,15 @@ function Change({ value }) {
 function marketsMeta(loading, lastUpdated, stocks) {
   const priced = stocks.filter((s) => s.price > 0);
   const up = priced.filter((s) => s.pct >= 0).length;
-  const breadth = priced.length ? `${up} of ${priced.length} up today` : "";
+  const day = quoteDay(stocks);
+  const breadth = priced.length ? `${up} of ${priced.length} up${day ? ` ${day}` : ""}` : "";
   if (loading) return "Updating…";
   const time = lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : "";
   return [breadth, time, "Finnhub"].filter(Boolean).join(" · ");
 }
 
 export default function MarketsTable({ sectionRef, stocks, stocksLoading, stocksLastUpdated, stocksError, onRetry, onOpenStock }) {
+  const day = quoteDay(stocks);
   return (
     <ErrorBoundary section="Markets">
       <section ref={sectionRef} className="np-markets np-wrap" style={{ scrollMarginTop: 60 }}>
@@ -38,12 +40,12 @@ export default function MarketsTable({ sectionRef, stocks, stocksLoading, stocks
         ) : (
           <div className="np-table-scroll">
             <table className="np-table">
-              <caption className="sr-only">Nuclear stocks: last price, change today, change over one month and a one-month chart</caption>
+              <caption className="sr-only">Nuclear stocks: last price, change on the day, change over one month and a one-month chart</caption>
               <thead>
                 <tr>
                   <th scope="col" className="np-col-name">Company</th>
                   <th scope="col">Price</th>
-                  <th scope="col">Today</th>
+                  <th scope="col">{!day ? "1 day" : day === "today" ? "Today" : day}</th>
                   <th scope="col">1 month</th>
                   <th scope="col" className="np-col-spark">Last {SESSIONS} sessions</th>
                 </tr>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseFeed, parseFeedDate } from './newsFeed.js';
+import { cleanExcerpt, parseFeed, parseFeedDate } from './newsFeed.js';
 
 const feed = { id: 'wnn', name: 'World Nuclear News', reputation: 10, topicFiltered: true };
 
@@ -24,6 +24,18 @@ describe('news feed parsing', () => {
     expect(items).toHaveLength(12);
     expect(items[0].title).toBe('Reactor story 14');
     expect(items.map((a) => a.title)).not.toContain('Reactor story 0');
+  });
+
+  it('cleans feed leftovers out of excerpts', () => {
+    expect(cleanExcerpt('p.p1 {margin: 0.0px 0.0px 8.0px 0.0px; font: 10.0px Verdana} The Department of Energy has issued a notice.')).toBe('The Department of Energy has issued a notice.');
+    expect(cleanExcerpt('The NRC has delayed its review. The post Palisades SMR review faces delays appeared first on Nuclear Engineering International .')).toBe('The NRC has delayed its review.');
+    expect(cleanExcerpt('Director General Sama Bilbao y Le&oa')).toBe('Director General Sama Bilbao y Le');
+    expect(cleanExcerpt('AT&T and a normal sentence.')).toBe('AT&T and a normal sentence.');
+  });
+
+  it('decodes accented letters', () => {
+    const xml = rss([new Date().toUTCString()]).replace('Reactor story 0', 'Sama Bilbao y Le&amp;oacute;n at Temel&iacute;n reactor');
+    expect(parseFeed(xml, feed)[0].title).toBe('Sama Bilbao y León at Temelín reactor');
   });
 
   it('drops items older than 30 days', () => {

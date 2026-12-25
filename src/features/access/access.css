@@ -1,9 +1,10 @@
 /* Terminal access / paywall page. It is the terminal's sales page, so it
    wears the editorial "broadsheet" theme: the terminal tokens it builds on
-   (.npt) are remapped to the site tokens here (two classes beat .npt). The
+   (.npt) are remapped to the site tokens here. Three classes, because
+   terminal.css sets its own fonts on .np-terminal-shell.npt and loads later. The
    small product preview below stays dark, as a window onto the terminal. */
 
-.npt.npa {
+.np-terminal-shell.npt.npa {
   --np-terminal-bg: var(--np-bg);
   --np-terminal-panel: var(--np-surface);
   --np-terminal-panel-alt: var(--np-bg-alt);

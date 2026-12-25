@@ -1,6 +1,9 @@
 // Dispatch composition + Resend send. Keeps the cron handler thin.
 
 import { Resend } from "resend";
+import { weekChange } from "../../src/features/front/marketsData.js";
+import { pickFront } from "../../src/features/front/pickFront.js";
+import { combineLots } from "./socialDrafts.js";
 
 const RESEND_TIMEOUT_MS = 30 * 1000;
 
@@ -164,12 +167,27 @@ export function personalizeDaily(snapshot, watchlistRows) {
   return { movers, filings, operations, headlines, uranium, watchlistLabels: watchedLabels };
 }
 
-export function personalizeWeekly(snapshot) {
+// Form 4s are due two business days after the trade, so a buy late in the week
+// is often filed after Sunday. Nine days picks it up the following week.
+const WEEKLY_INSIDER_DAYS = 9;
+
+// The Sunday email. The site's sign-up forms and email preview
+// (src/features/newsletter) promise exactly this: the week's main stories, the
+// uranium price, the biggest moves over the week, and insider buys. Keep the
+// two in step; both use pickFront and weekChange.
+export function personalizeWeekly(snapshot, { now = Date.now() } = {}) {
   const movers = snapshotStocks(snapshot)
-    .map((s) => ({ ticker: s.ticker, name: s.name, price: s.price, pct: s.changePct ?? s.pct }))
+    .map((s) => ({ ticker: s.ticker, name: s.name, price: s.price, pct: weekChange(s) }))
+    .filter((m) => Number.isFinite(m.pct))
     .sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct))
     .slice(0, 3);
-  const headlines = (snapshot?.entities?.newsArticles || []).slice(0, 5);
+  const articles = (snapshot?.entities?.newsArticles || []).map((a) => ({ ...a, source: a.source || a.sourceName }));
+  const { lead, secondary } = pickFront(articles, { secondaryCount: 4, now });
+  const headlines = lead ? [lead, ...secondary] : [];
+  const insiderBuys = combineLots((snapshot?.entities?.insiderTrades || [])
+    .filter((t) => t.transactionCode === "P" && Date.parse(t.date) >= now - WEEKLY_INSIDER_DAYS * 86400000))
+    .sort((a, b) => (b.totalValue || 0) - (a.totalValue || 0))
+    .slice(0, 3);
   const uranium = snapshot?.entities?.uranium || null;
-  return { movers, headlines, uranium };
+  return { movers, headlines, uranium, insiderBuys };
 }

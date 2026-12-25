@@ -42,7 +42,7 @@ export default function SmrSection({ sectionRef }) {
           initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.05 }} transition={{ duration: 0.4 }}
           style={{ overflowX: "auto", borderTop: "1px solid var(--np-rule)", borderBottom: "1px solid var(--np-rule)" }}
         >
-          <table style={{ width: "100%", minWidth: 760, borderCollapse: "collapse", fontSize: 13 }}>
+          <table className="np-smr-table">
             <thead>
               <tr>
                 {["Design", "Country", "Status", "Capacity", "Type", "Target"].map((h, hi) => (
@@ -60,16 +60,16 @@ export default function SmrSection({ sectionRef }) {
                 const num = { ...cell, textAlign: "right", fontFamily: "var(--np-font-mono)", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", color: "var(--np-band-text)" };
                 return (
                   <tr key={project.name}>
-                    <td style={{ ...cell, maxWidth: 420 }}>
+                    <td className="np-smr-design" style={{ ...cell, maxWidth: 420 }}>
                       <div style={{ fontFamily: "var(--np-font-display)", fontSize: 16, fontWeight: 500, color: "var(--np-band-text)", lineHeight: 1.25 }}>
                         {project.name} <span style={{ fontFamily: "var(--np-font-sans)", fontSize: 12, fontWeight: 400, color: "var(--np-band-text-faint)" }}>· {project.company}</span>
                       </div>
                       <div style={{ fontSize: 12, color: "var(--np-band-text-muted)", lineHeight: 1.5, marginTop: 3 }}>{project.desc}</div>
                     </td>
-                    <td style={{ ...cell, whiteSpace: "nowrap", color: "var(--np-band-text-muted)" }}>
+                    <td className="np-smr-fact" style={{ ...cell, whiteSpace: "nowrap", color: "var(--np-band-text-muted)" }}>
                       {project.country}
                     </td>
-                    <td style={cell}>
+                    <td className="np-smr-status" style={cell}>
                       <span style={{
                         display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap",
                         fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase",
@@ -81,9 +81,9 @@ export default function SmrSection({ sectionRef }) {
                         {project.status}
                       </span>
                     </td>
-                    <td style={num}>{project.capacity} MW</td>
-                    <td style={num}>{project.type}</td>
-                    <td style={num}>{project.year ?? "TBD"}</td>
+                    <td className="np-smr-fact" style={num}>{project.capacity} MW</td>
+                    <td className="np-smr-fact np-smr-type" style={num}>{project.type}</td>
+                    <td className="np-smr-fact np-smr-target" data-label={project.status === "Operational" ? "Since" : "Target"} style={num}>{project.year ?? "TBD"}</td>
                   </tr>
                 );
               })}

@@ -89,7 +89,7 @@ describe('App smoke', () => {
   it('renders the public app shell', async () => {
     render(<App />);
 
-    expect(await screen.findByText(/from primary sources, every day/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Nuclear power, uranium and the companies behind them/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Terminal/ })).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Learn' })[0]).toHaveAttribute('href', '/learn');
   // Imports the whole app; on a loaded machine that alone can pass 5s.

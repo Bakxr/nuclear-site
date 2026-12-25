@@ -1,10 +1,25 @@
 // Chooses the front page from the news list: one lead and a handful of
-// secondary stories. The lead is the story the most outlets carried in the
-// last 36 hours (server-side clustering puts the extra outlets in `related`),
-// with engagement score breaking ties; secondaries avoid repeating the lead's
-// tag where they can, so the front page covers more ground.
+// secondary stories. The lead is the recent story the most outlets carried
+// (server-side clustering puts the extra outlets in `related`), with
+// engagement score breaking ties; secondaries avoid repeating the lead's tag
+// where they can, so the front page covers more ground.
 
-const LEAD_WINDOW_MS = 36 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+// "Recent" is 36 hours on a normal day. Over weekends and holidays that can
+// leave one or two stories, so the window widens until there is a real choice.
+const LEAD_WINDOWS_MS = [36 * HOUR_MS, 72 * HOUR_MS, 168 * HOUR_MS];
+const MIN_LEAD_CHOICES = 3;
+
+// A blog writing about itself ("Neutron Bytes 2026 Annual Report"). Stays on
+// the wire, never on the front page.
+function isHousekeeping(article) {
+  return !article.isOfficial && Boolean(article.source) && article.title.toLowerCase().startsWith(article.source.toLowerCase());
+}
+
+// Interviews and podcasts are worth listing, but they aren't the day's news.
+function isFeature(article) {
+  return /\binterview\b|\bpodcast\b|^atomic show\b/i.test(article.title);
+}
 
 function ageMs(article, now) {
   const time = article.pubDate instanceof Date ? article.pubDate.getTime() : Date.parse(article.pubDate);
@@ -16,11 +31,12 @@ function score(article) {
 }
 
 export function pickFront(news, { secondaryCount = 4, now = Date.now() } = {}) {
-  const live = (news || []).filter((article) => !article._isFallback && article.title && article.url);
+  const live = (news || []).filter((article) => !article._isFallback && article.title && article.url && !isHousekeeping(article));
   if (!live.length) return { lead: null, secondary: [], frontUrls: new Set() };
 
-  const recent = live.filter((article) => ageMs(article, now) <= LEAD_WINDOW_MS);
-  const pool = recent.length ? recent : live;
+  const stories = live.filter((article) => !isFeature(article));
+  const within = (windowMs) => stories.filter((article) => ageMs(article, now) <= windowMs);
+  const pool = LEAD_WINDOWS_MS.map(within).find((list) => list.length >= MIN_LEAD_CHOICES) || (stories.length ? stories : live);
   const lead = [...pool].sort((a, b) => score(b) - score(a) || ageMs(a, now) - ageMs(b, now))[0];
 
   const rest = live
