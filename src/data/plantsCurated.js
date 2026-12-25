@@ -1,7 +1,9 @@
 // Curated plant list: coordinates, display names and entries IAEA PRIS lacks.
 // Status, unit counts and capacity are refreshed from PRIS on every build
-// (scripts/sync-plants.mjs), except where `statusOverride` is set: Zaporizhzhia
-// is "operational" in PRIS but has generated nothing since September 2022.
+// (scripts/sync-plants.mjs), except where `override` is set: Zaporizhzhia
+// is "operational" in PRIS but has generated nothing since September 2022, and
+// Kashiwazaki-Kariwa 6 is back in commercial service (April 2026). Drop an
+// override once PRIS agrees.
 // Import NUCLEAR_PLANTS from ./plants.js instead.
 export const CURATED_PLANTS = [
   // CANADA (all 4 operating stations + SMR construction)
@@ -116,7 +118,7 @@ export const CURATED_PLANTS = [
   { name: "Shin-Kori", country: "South Korea", lat: 35.32, lng: 129.29, capacity: 5600, status: "Operating", reactors: 4, type: "PWR/APR1400" },
   { name: "Wolsong", country: "South Korea", lat: 35.71, lng: 129.47, capacity: 2779, status: "Operating", reactors: 4, type: "PHWR/PWR" },
   // JAPAN (many idle since Fukushima)
-  { name: "Kashiwazaki-Kariwa", country: "Japan", lat: 37.43, lng: 138.60, capacity: 7965, status: "Idle", reactors: 7, type: "BWR/ABWR" },
+  { name: "Kashiwazaki-Kariwa", country: "Japan", lat: 37.43, lng: 138.60, capacity: 1315, status: "Operating", reactors: 1, type: "BWR/ABWR", override: { status: "Operating", reactors: 1, capacity: 1315 } },
   { name: "Ohi", country: "Japan", lat: 35.54, lng: 135.65, capacity: 4710, status: "Operating", reactors: 4, type: "PWR" },
   { name: "Takahama", country: "Japan", lat: 35.52, lng: 135.50, capacity: 3392, status: "Operating", reactors: 4, type: "PWR" },
   { name: "Genkai", country: "Japan", lat: 33.52, lng: 129.84, capacity: 2319, status: "Operating", reactors: 3, type: "PWR" },
@@ -150,7 +152,7 @@ export const CURATED_PLANTS = [
   { name: "Sizewell C", country: "UK", lat: 52.22, lng: 1.64, capacity: 3200, status: "Construction", reactors: 2, type: "EPR" },
   { name: "Torness", country: "UK", lat: 55.97, lng: -2.41, capacity: 1185, status: "Shutdown", reactors: 2, type: "AGR" },
   // UKRAINE
-  { name: "Zaporizhzhia", country: "Ukraine", lat: 47.51, lng: 34.58, capacity: 5700, status: "Idle", reactors: 6, type: "VVER", statusOverride: "Idle" },
+  { name: "Zaporizhzhia", country: "Ukraine", lat: 47.51, lng: 34.58, capacity: 5700, status: "Idle", reactors: 6, type: "VVER", override: { status: "Idle" } },
   { name: "Rivne", country: "Ukraine", lat: 51.33, lng: 25.90, capacity: 2835, status: "Operating", reactors: 4, type: "VVER" },
   { name: "South Ukraine", country: "Ukraine", lat: 47.81, lng: 31.22, capacity: 3000, status: "Operating", reactors: 3, type: "VVER" },
   { name: "Khmelnytskyi", country: "Ukraine", lat: 50.30, lng: 26.65, capacity: 2000, status: "Operating", reactors: 2, type: "VVER" },
@@ -202,13 +204,13 @@ export const CURATED_PLANTS = [
   { name: "Rajasthan 7-8", country: "India", lat: 24.89, lng: 75.59, capacity: 1400, status: "Construction", reactors: 2, type: "PHWR" },
   { name: "Kudankulam 3-4", country: "India", lat: 8.18, lng: 77.72, capacity: 2000, status: "Construction", reactors: 2, type: "VVER" },
   // SOUTH KOREA - Under Construction
-  { name: "Shin-Hanul 3-4", country: "South Korea", lat: 37.10, lng: 129.39, capacity: 2800, status: "Construction", reactors: 2, type: "APR1400" },
+  { name: "Shin-Hanul", country: "South Korea", lat: 37.10, lng: 129.39, capacity: 2800, status: "Construction", reactors: 2, type: "APR1400" },
   // USA - Under Construction
   { name: "Vogtle 3-4", country: "USA", lat: 33.14, lng: -81.75, capacity: 2234, status: "Construction", reactors: 2, type: "AP1000" },
   // FRANCE - Under Construction
   { name: "Flamanville 3", country: "France", lat: 49.54, lng: -1.87, capacity: 1650, status: "Construction", reactors: 1, type: "EPR" },
   // JAPAN - Under Construction
-  { name: "Shimane 3", country: "Japan", lat: 35.54, lng: 132.99, capacity: 1373, status: "Construction", reactors: 1, type: "ABWR" },
+  { name: "Shimane", country: "Japan", lat: 35.54, lng: 132.99, capacity: 1373, status: "Construction", reactors: 1, type: "ABWR" },
   { name: "Ohma", country: "Japan", lat: 41.51, lng: 140.90, capacity: 1383, status: "Construction", reactors: 1, type: "ABWR" },
   // SLOVAKIA - Under Construction
   { name: "Mochovce 3-4", country: "Slovakia", lat: 48.29, lng: 18.45, capacity: 942, status: "Construction", reactors: 2, type: "VVER" },

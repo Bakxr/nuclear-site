@@ -35,7 +35,7 @@ export const TIMELINE_EVENTS = [
     year: 1956,
     title: "Calder Hall Opens",
     subtitle: "First large-scale commercial reactor",
-    description: "The UK opens Calder Hall at Sellafield, the first full-scale nuclear power station to supply a national grid. Four reactors follow, which also make plutonium for the weapons programme.",
+    description: "The UK opens Calder Hall at Sellafield, the first full-scale nuclear power station to supply a national grid. Its four reactors also make plutonium for the weapons programme.",
     significance: "First commercial-scale nuclear power",
     era: "dawn",
   },

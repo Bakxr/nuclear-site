@@ -104,6 +104,8 @@ tests/              Vitest setup
 
 - 2026-10-27: Audit pass — alerts/watchlist inserts require an active membership at the RLS level and the alert cron skips lapsed members; security headers + CSP in `vercel.json` (no inline scripts on pages: the theme bootstrap is `public/theme-init.js`); newsletter double opt-in; news "why it matters" lines written by Claude (`api/_lib/newsTakes.js`, cached by URL) instead of canned text; feed health in the owner's morning email; `/api/news` CDN-cached; uranium SPUT row validated + daily change.
 
+- 2026-12-25: Facts pass — country shares, reactor types, energy comparisons, timeline, profiles, stocks and plant locations re-checked. `NUCLEAR_SHARE` is yearly (WNA/PRIS; bump `NUCLEAR_SHARE_YEAR` and `NUCLEAR_SHARE_CHECKED_AT` together) and also feeds the country profiles' key facts. A curated plant `override` wins over PRIS.
+
 ## Design system ("Broadsheet", 2026-10)
 
 - Paper and ink with one blue accent; Newsreader (display), Public Sans (UI), JetBrains Mono (numbers). Tokens in `src/index.css` (`--np-*`, both themes); use `rgba(var(--np-accent-rgb), a)` for tints, never hard-coded hex. Theme follows the OS until the reader toggles (`np-theme-v2`).

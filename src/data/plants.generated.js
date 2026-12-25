@@ -1309,9 +1309,9 @@ export const NUCLEAR_PLANTS = [
   "country": "Japan",
   "lat": 37.43,
   "lng": 138.6,
-  "capacity": 7965,
-  "status": "Idle",
-  "reactors": 7,
+  "capacity": 1315,
+  "status": "Operating",
+  "reactors": 1,
   "type": "BWR/ABWR",
   "source": "iaea",
   "prisKey": "japan:kashiwazakikariwa"
@@ -2180,7 +2180,7 @@ export const NUCLEAR_PLANTS = [
   "prisKey": "china:bailong"
  },
  {
-  "name": "Shin-Hanul 3-4",
+  "name": "Shin-Hanul",
   "country": "South Korea",
   "lat": 37.1,
   "lng": 129.39,
@@ -2196,7 +2196,7 @@ export const NUCLEAR_PLANTS = [
   "prisKey": "southkorea:shinhanul"
  },
  {
-  "name": "Shimane 3",
+  "name": "Shimane",
   "country": "Japan",
   "lat": 35.54,
   "lng": 132.99,
