@@ -134,6 +134,9 @@ export async function fetchNrcFleetHistory() {
     try {
       const year = new Date().getUTCFullYear();
       const files = await Promise.allSettled([fetchText(statusUrl(year)), fetchText(statusUrl(year - 1))]);
+      files.forEach((f, i) => {
+        if (f.status === "rejected") console.warn(`[nrc-fleet] ${year - i} status file failed:`, f.reason?.message || f.reason);
+      });
       const parsed = parseFleetHistory(files.map((f) => (f.status === "fulfilled" ? f.value : "")).join("\n"));
       const previousLatest = cached?.payload?.dates?.at(-1) || "";
       // If this year's file failed, last year's alone must not replace newer data.
