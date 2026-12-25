@@ -140,7 +140,7 @@ export default function MarketFocusDrawer() {
         flexDirection: "column",
         backdropFilter: "blur(10px)",
         color: "var(--np-terminal-text)",
-        fontFamily: "'DM Sans',sans-serif",
+        fontFamily: "var(--np-font-sans)",
       }}
     >
       <div style={{ padding: "16px 18px 12px", borderBottom: "1px solid rgba(245, 240, 232, 0.084)" }}>
@@ -213,7 +213,7 @@ export default function MarketFocusDrawer() {
           ].map((s) => (
             <div key={s.label} style={{ padding: "12px 14px", borderRight: "1px solid rgba(245, 240, 232, 0.056)" }}>
               <div style={terminalLabelStyle()}>{s.label}</div>
-              <div style={{ ...terminalValueStyle({ tone: s.tone || "default", size: 14 }), marginTop: 4, fontFamily: "'DM Mono',monospace" }}>{s.value}</div>
+              <div style={{ ...terminalValueStyle({ tone: s.tone || "default", size: 14 }), marginTop: 4, fontFamily: "var(--np-font-mono)" }}>{s.value}</div>
             </div>
           ))}
         </div>

@@ -357,7 +357,7 @@ export default function Reactor3D({ type = "PWR" }) {
           display: isMobile ? "none" : "grid",
           gap: 4,
           pointerEvents: "none",
-          font: "500 10.5px/1.2 'DM Sans',sans-serif",
+          font: "500 10.5px/1.2 var(--np-font-sans)",
           color: "rgba(255,255,255,0.72)",
         }}
       >

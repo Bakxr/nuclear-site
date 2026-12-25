@@ -46,6 +46,8 @@ function buildEventIndex(snapshot) {
   }
 
   for (const op of snapshot?.entities?.operationsSignals || []) {
+    // A reactor running normally is not an event.
+    if (op.powerPct >= 95) continue;
     const ts = op.updatedAt ? new Date(op.updatedAt).getTime() : 0;
     if (ts && ts < cutoff) continue;
     push(op.plantId || op.id, { kind: "operations", title: op.headline || op.title, when: op.updatedAt });

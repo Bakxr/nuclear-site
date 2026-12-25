@@ -87,6 +87,7 @@ tests/              Vitest setup
 - Feed health (`shell/sourceStatus.js`) is derived from what each feed delivered — an empty feed is "No data", not "Live".
 - Daily price history is real (Yahoo chart API via `api/_lib/priceHistory.js`, cached 1h). Never synthesise chart data; render an empty state instead.
 - Insider trades classify by Form 4 transaction code (P/S = open market; A/M/F/G are not buys/sells). Parse the raw `ownershipDocument` XML, not the `xslF345X…/` rendered page.
+- US unit status covers every operating unit from the NRC daily file (`toPlantStatusRows` over `nrcFleet.js`), lowest power first because the emails show the first four. The terminal is always dark: its gold (`--np-terminal-amber`) must not follow the site accent.
 - Known dead feeds: IAEA PRIS moved to a JS app (pris-stats.iaea.org) — `iaea.js` scrape returns nothing; Senate LDA (`lda.gov`) refuses unregistered clients; SAM.gov needs `SAM_API_KEY`.
 
 ## Reactor visuals (2026-09)

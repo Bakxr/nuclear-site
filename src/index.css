@@ -169,11 +169,12 @@ html {
   --np-terminal-panel: #17140f;
   --np-terminal-panel-alt: #1f1b15;
   --np-terminal-border: rgba(245, 240, 232, 0.09);
-  --np-terminal-border-soft: rgba(var(--np-accent-rgb), 0.18);
+  --np-terminal-border-soft: rgba(212, 165, 74, 0.18);
   --np-terminal-text: #f5f0e8;
   --np-terminal-muted: #b3a489;
   --np-terminal-subtle: #8b7d65;
-  --np-terminal-amber: var(--np-accent);
+  /* Not the site accent: its light-theme blue is unreadable on this black. */
+  --np-terminal-amber: #d4a54a;
   --np-terminal-cyan: #8fb8ad;
   --np-terminal-green: #4ade80;
   --np-terminal-red: #f87171;
@@ -911,7 +912,7 @@ video {
   background: none;
   border: none;
   color: var(--np-accent-ink);
-  font: 600 13px/1.2 "DM Sans", sans-serif;
+  font: 600 13px/1.2 var(--np-font-sans);
   letter-spacing: 0.02em;
   cursor: pointer;
   text-decoration: underline;

@@ -12,6 +12,7 @@ function powerTone(pct) {
 export default function UnitStatus() {
   const { operationsRows, selectEntity, getEntityById } = useTerminal();
   const rows = [...operationsRows].sort((a, b) => (a.powerPct ?? 100) - (b.powerPct ?? 100));
+  const reportDate = rows[0]?.reportDate;
   const exceptions = rows.filter((row) => row.powerPct < 100);
 
   const select = (signal) => {
@@ -24,7 +25,7 @@ export default function UnitStatus() {
       panelId="terminal-panel-units"
       title="US unit status"
       count={`${exceptions.length} of ${rows.length} below 100%`}
-      subtitle="Daily power level by reactor unit from the NRC Power Reactor Status Report."
+      subtitle={`Daily power level by reactor unit from the NRC Power Reactor Status Report${reportDate ? `, ${reportDate}` : ""}.`}
       bodyStyle={{ padding: "6px 0 0" }}
     >
       {rows.length === 0 ? (

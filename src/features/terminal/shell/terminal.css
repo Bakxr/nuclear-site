@@ -10,9 +10,9 @@
   --npt-hover: rgba(245, 240, 232, 0.048);
   --npt-active: rgba(212, 165, 74, 0.1);
   --npt-line-strong: rgba(245, 240, 232, 0.16);
-  --npt-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --npt-sans: "DM Sans", Inter, system-ui, sans-serif;
-  --npt-serif: "Fraunces", Georgia, serif;
+  --npt-mono: var(--np-font-mono);
+  --npt-sans: var(--np-font-sans);
+  --npt-serif: var(--np-font-display);
   --npt-gap: 8px;
 
   min-height: 100vh;

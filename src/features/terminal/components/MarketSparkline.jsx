@@ -56,7 +56,7 @@ export default function MarketSparkline({
           placeItems: "center",
           fontSize: 9,
           color: "rgba(237,241,245,0.35)",
-          fontFamily: "'DM Mono',monospace",
+          fontFamily: "var(--np-font-mono)",
         }}
       >
         —
