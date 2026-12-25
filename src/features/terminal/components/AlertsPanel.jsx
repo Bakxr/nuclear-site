@@ -65,7 +65,7 @@ function AlertForm({ initialTargetId = "", initialTargetLabel = "", onCancel, on
     padding: "6px 8px",
     color: "var(--np-terminal-text)",
     fontSize: 12,
-    fontFamily: "'DM Mono','SFMono-Regular',Menlo,monospace",
+    fontFamily: "var(--np-font-mono)",
   };
 
   return (
@@ -209,7 +209,7 @@ export default function AlertsPanel() {
                   <div style={{ fontSize: 12, fontWeight: 600, color: "var(--np-terminal-text)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={row.target_label}>
                     {row.target_label}
                   </div>
-                  <div style={{ fontSize: 10.5, color: "var(--np-terminal-muted)", fontFamily: "'DM Mono',monospace" }}>
+                  <div style={{ fontSize: 10.5, color: "var(--np-terminal-muted)", fontFamily: "var(--np-font-mono)" }}>
                     {TYPE_LABELS[row.alert_type] || row.alert_type}
                     {row.threshold != null ? ` ${row.threshold}${unitFor(row.alert_type)}` : ""}
                     {row.fire_count ? ` · fired ${row.fire_count}×` : ""}

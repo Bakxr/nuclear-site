@@ -74,21 +74,74 @@ export function historyChange(history, bars) {
   return ((last - first) / first) * 100;
 }
 
-// US equity session state in New York time (ignores exchange holidays).
+const DAY_MS = 86400000;
+
+// Day of the month of the nth given weekday (0 = Sunday) of a month (1-12).
+function nthWeekday(year, month, weekday, nth) {
+  const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  return 1 + ((weekday - first + 7) % 7) + (nth - 1) * 7;
+}
+
+// Easter Sunday (Gregorian), for Good Friday.
+function easter(year) {
+  const a = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const d = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const e = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - d - (c % 4)) % 7;
+  const f = d + e - 7 * Math.floor((a + 11 * d + 22 * e) / 451) + 114;
+  return Date.UTC(year, Math.floor(f / 31) - 1, (f % 31) + 1);
+}
+
+// NYSE holiday rules for a weekday: "closed", "early" (1pm close) or null.
+export function nyseHoliday(year, month, day) {
+  const date = Date.UTC(year, month - 1, day);
+  const weekday = new Date(date).getUTCDay();
+  // A holiday on Sunday is observed on Monday, one on Saturday on Friday.
+  const observed = (m, d) => {
+    const on = Date.UTC(year, m - 1, d);
+    const w = new Date(on).getUTCDay();
+    return date === on + (w === 0 ? DAY_MS : w === 6 ? -DAY_MS : 0);
+  };
+  const thanksgiving = nthWeekday(year, 11, 4, 4);
+  const closed =
+    // Saturday New Year's Days are not moved into the old year.
+    observed(1, 1) ||
+    (month === 1 && day === nthWeekday(year, 1, 1, 3)) ||
+    (month === 2 && day === nthWeekday(year, 2, 1, 3)) ||
+    date === easter(year) - 2 * DAY_MS ||
+    (month === 5 && weekday === 1 && day > 24) ||
+    observed(6, 19) ||
+    observed(7, 4) ||
+    (month === 9 && day === nthWeekday(year, 9, 1, 1)) ||
+    (month === 11 && day === thanksgiving) ||
+    observed(12, 25);
+  if (closed) return "closed";
+  const early = (month === 7 && day === 3) || (month === 11 && day === thanksgiving + 1) || (month === 12 && day === 24);
+  return early ? "early" : null;
+}
+
+// US equity session state in New York time.
 export function usMarketSession(now = new Date()) {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York",
     weekday: "short",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
     hour: "numeric",
     minute: "numeric",
-    hour12: false,
+    hourCycle: "h23",
   }).formatToParts(now);
   const get = (type) => parts.find((p) => p.type === type)?.value;
   const weekday = get("weekday");
   const minutes = Number(get("hour")) * 60 + Number(get("minute"));
-  if (weekday === "Sat" || weekday === "Sun") return { id: "closed", label: "Market closed" };
-  if (minutes >= 570 && minutes < 960) return { id: "open", label: "Market open" };
+  const holiday = nyseHoliday(Number(get("year")), Number(get("month")), Number(get("day")));
+  if (weekday === "Sat" || weekday === "Sun" || holiday === "closed") return { id: "closed", label: "Market closed" };
+  // On early-close days the regular session ends at 1pm and late trading at 5pm.
+  const close = holiday === "early" ? 780 : 960;
+  if (minutes >= 570 && minutes < close) return { id: "open", label: "Market open" };
   if (minutes >= 240 && minutes < 570) return { id: "pre", label: "Pre-market" };
-  if (minutes >= 960 && minutes < 1200) return { id: "post", label: "After hours" };
+  if (minutes >= close && minutes < close + 240) return { id: "post", label: "After hours" };
   return { id: "closed", label: "Market closed" };
 }

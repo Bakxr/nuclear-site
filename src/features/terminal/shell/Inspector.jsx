@@ -80,7 +80,7 @@ function PriceChart({ history }) {
             <YAxis domain={["auto", "auto"]} hide />
             <Tooltip
               cursor={{ stroke: "rgba(245, 240, 232, 0.28)", strokeWidth: 1 }}
-              contentStyle={{ background: "#1f1b15", border: "1px solid rgba(245, 240, 232, 0.16)", borderRadius: 6, fontFamily: "DM Mono, monospace", fontSize: 11, padding: "6px 8px" }}
+              contentStyle={{ background: "#1f1b15", border: "1px solid rgba(245, 240, 232, 0.16)", borderRadius: 6, fontFamily: "var(--np-font-mono)", fontSize: 11, padding: "6px 8px" }}
               labelStyle={{ color: "#b3a489" }}
               itemStyle={{ color: "#f5f0e8", padding: 0 }}
               formatter={(value) => [fmtPrice(value), "Close"]}

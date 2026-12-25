@@ -691,7 +691,7 @@ export default function Globe({
     border: "1px solid rgba(212,165,74,0.18)",
     background: "rgba(16,13,9,0.76)",
     color: "rgba(245,240,232,0.88)",
-    fontFamily: "'DM Mono',monospace",
+    fontFamily: "var(--np-font-mono)",
     fontWeight: 700,
     cursor: "pointer",
     backdropFilter: "blur(10px)",
@@ -844,7 +844,7 @@ export default function Globe({
           left: `clamp(12px, ${tooltip.x + 14}px, calc(100% - 252px))`,
           top: Math.max(12, tooltip.y - 10),
           background: "rgba(16,13,9,0.94)", color: "#f5f0e8", padding: "12px 16px", borderRadius: 2,
-          fontSize: 13, fontFamily: "'DM Sans',sans-serif", pointerEvents: "none", zIndex: 10,
+          fontSize: 13, fontFamily: "var(--np-font-sans)", pointerEvents: "none", zIndex: 10,
           border: "1px solid rgba(212,165,74,0.18)", maxWidth: "min(240px, calc(100% - 24px))", lineHeight: 1.4,
           backdropFilter: "blur(8px)", boxShadow: "0 8px 28px rgba(0,0,0,0.28)",
         }}>
@@ -852,7 +852,7 @@ export default function Globe({
           {mode === "markets" ? (
             <>
               <div style={{ opacity: 0.6, marginTop: 2 }}>{hoveredPlant.anchor?.anchorLabel || "Market"}</div>
-              <div style={{ color: hoveredPlant.source === "polymarket" ? "#d8a04a" : "#8fb8ad", marginTop: 6, fontFamily: "'DM Mono',monospace", fontSize: 14 }}>
+              <div style={{ color: hoveredPlant.source === "polymarket" ? "#d8a04a" : "#8fb8ad", marginTop: 6, fontFamily: "var(--np-font-mono)", fontSize: 14 }}>
                 {Number.isFinite(hoveredPlant.yesPrice) ? `${Math.round(hoveredPlant.yesPrice * 100)}% YES` : "—"}
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4, fontSize: 11, opacity: 0.7 }}>
@@ -863,7 +863,7 @@ export default function Globe({
           ) : mode === "reactors" ? (
             <>
               <div style={{ opacity: 0.6, marginTop: 2 }}>{hoveredPlant.country}</div>
-              <div style={{ color: "#d4a54a", marginTop: 6, fontFamily: "'DM Mono',monospace", fontSize: 14 }}>{hoveredPlant.capacity.toLocaleString()} MW</div>
+              <div style={{ color: "#d4a54a", marginTop: 6, fontFamily: "var(--np-font-mono)", fontSize: 14 }}>{hoveredPlant.capacity.toLocaleString()} MW</div>
               <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4 }}>
                 <span style={{ fontSize: 11, color: STATUS_COLORS[hoveredPlant.status] ?? STATUS_COLORS.Shutdown }}>● {hoveredPlant.status}</span>
                 <span style={{ fontSize: 11, opacity: 0.5 }}>{hoveredPlant.reactors} reactor{hoveredPlant.reactors > 1 ? "s" : ""}{hoveredPlant.underConstruction ? ` · +${hoveredPlant.underConstruction.reactors} building` : ""}</span>
@@ -872,7 +872,7 @@ export default function Globe({
           ) : (
             <>
               <div style={{ opacity: 0.6, marginTop: 2 }}>{hoveredPlant.country} · {hoveredPlant.region}</div>
-              <div style={{ color: SUPPLY_STAGE_COLORS[hoveredPlant.stage] || "#d4a54a", marginTop: 6, fontFamily: "'DM Mono',monospace", fontSize: 13 }}>
+              <div style={{ color: SUPPLY_STAGE_COLORS[hoveredPlant.stage] || "#d4a54a", marginTop: 6, fontFamily: "var(--np-font-mono)", fontSize: 13 }}>
                 {hoveredPlant.stage}
               </div>
               <div style={{ marginTop: 6, fontSize: 11, color: "rgba(245,240,232,0.7)", lineHeight: 1.5 }}>

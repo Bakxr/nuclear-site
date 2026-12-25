@@ -46,8 +46,8 @@ export const rowPad = 6;
 export const cellPad = "4px 8px";
 
 // Typography.
-export const fontMono = "'DM Mono','SFMono-Regular',Menlo,Consolas,monospace";
-export const fontSans = "'DM Sans','Inter',system-ui,sans-serif";
+export const fontMono = "var(--np-font-mono)";
+export const fontSans = "var(--np-font-sans)";
 
 // Text style helper. Sizes are deliberately small/dense.
 // usage: ...text(11, { mono: true, tone: 'positive' })

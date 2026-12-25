@@ -259,23 +259,13 @@ function buildCompanyFilings(filings, companies, updatedAt) {
 function buildOperationsSignals(signals, plants, updatedAt) {
   if (signals.some((item) => item?.entityType === "operationsSignal")) return signals;
 
-  const plantIndex = plants
-    .filter((plant) => plant.country === "United States" || plant.country === "USA")
-    .map((plant) => ({
-      plant,
-      alias: plant.name
-        .toLowerCase()
-        .replace(/\b(one|two|three|four|five|1|2|3|4|5)\b/g, " ")
-        .replace(/[^a-z0-9]+/g, " ")
-        .trim(),
-    }));
+  const usPlants = new Map(plants.filter((plant) => plant.country === "USA").map((plant) => [plant.name, plant]));
 
-  return signals.map((signal, index) => {
-    const matched = plantIndex.find((entry) => entry.alias.includes(signal.plantAlias) || signal.plantAlias.includes(entry.alias));
-    const plant = matched?.plant || null;
+  return signals.map((signal) => {
+    const plant = usPlants.get(signal.plantName) || null;
     const country = plant?.country || "USA";
     return {
-      id: `ops:${slugify(`${signal.plantLabel}-${index}`)}`,
+      id: `ops:${slugify(signal.plantLabel)}`,
       entityType: "operationsSignal",
       title: signal.title,
       name: signal.plantLabel,
@@ -284,11 +274,12 @@ function buildOperationsSignals(signals, plants, updatedAt) {
       unitLabel: signal.unitLabel,
       powerPct: signal.powerPct,
       status: signal.status,
+      reportDate: signal.reportDate || null,
       url: signal.url,
       country,
       countryId: `country:${slugify(normalizeCountryName(country))}`,
-      summary: `${signal.plantLabel} is reporting ${signal.powerPct}% power on the NRC status feed.`,
-      ...buildSourceMeta("US NRC Plant Status Feed", updatedAt, "terminal", true, getDefaultConfidence("operations")),
+      summary: `${signal.plantLabel} is at ${signal.powerPct}% power in the latest NRC daily report.`,
+      ...buildSourceMeta("NRC Power Reactor Status Report", updatedAt, "terminal", true, getDefaultConfidence("operations")),
     };
   });
 }
@@ -522,7 +513,7 @@ function getFreshnessMap({
       label: "Ops",
       updatedAt: operationsLastUpdated || generatedAt,
       stale: !hasOperations,
-      ...buildSourceMeta("US NRC Plant Status Feed", operationsLastUpdated || generatedAt, "terminal", true, getDefaultConfidence("operations")),
+      ...buildSourceMeta("NRC Power Reactor Status Report", operationsLastUpdated || generatedAt, "terminal", true, getDefaultConfidence("operations")),
     },
   };
 }

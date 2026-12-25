@@ -34,11 +34,11 @@ export const TERMINAL_SOURCE_CATALOG = [
   },
   {
     id: "nrc-ops",
-    name: "NRC Plant Status Feed",
+    name: "NRC Power Reactor Status Report",
     shortLabel: "NRC Ops",
     category: "Operations",
     coverage: "Daily U.S. unit power levels and reactor operating status.",
-    url: "https://www.nrc.gov/public-involve/rss?feed=plant-status",
+    url: "https://www.nrc.gov/reading-rm/doc-collections/event-status/reactor-status/index.html",
     access: "public",
     defaultStatus: "Live",
     publicSafe: true,
