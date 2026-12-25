@@ -24,6 +24,7 @@ import SearchOverlay from "./components/SearchOverlay.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import LazySectionFallback from "./components/LazySectionFallback.jsx";
 import useDialog from "./hooks/useDialog.js";
+import useDocumentMeta from "./hooks/useDocumentMeta.js";
 import { normalizeReactorType } from "./services/plantAPI.js";
 import { groupPlantsByCountry } from "./utils/countries.js";
 import { describePlan, formatAccessDate, getAccountStatusMeta } from "./features/access/accountStatus.js";
@@ -528,6 +529,7 @@ export default function NuclearPulse() {
     if (typeof window === "undefined") return "home";
     return getAppViewFromLocation(window.location);
   });
+  useDocumentMeta(appView);
 
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [activeSection, setActiveSection] = useState(null);
