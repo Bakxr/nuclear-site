@@ -1027,6 +1027,14 @@ export default function NuclearPulse() {
               How the world&apos;s reactors work, where nuclear power already carries the grid, and eighty years of the history behind it.
             </p>
           </section>
+          <div style={{ marginTop: 28, borderTop: "1px solid var(--np-rule)" }}>
+            <SignupBand
+              newsletter={newsletter}
+              surface="learn"
+              title="Now follow it as it happens"
+              text="New reactors, the uranium price and the week's biggest stock moves, in one free five-minute email every Sunday."
+            />
+          </div>
           <LearnSection
             sectionRef={sectionRefs.learn}
             isMobileViewport={isMobileViewport}
@@ -1073,6 +1081,7 @@ export default function NuclearPulse() {
             scrollTo={scrollTo}
           />
           <TimelineSection sectionRef={sectionRefs.timeline} />
+          <BriefingPreview news={news} stocks={stocks} newsletter={newsletter} />
         </>
       ) : (
         <>

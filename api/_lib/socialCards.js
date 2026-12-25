@@ -12,7 +12,7 @@ export const CARD_HEIGHT = 675;
 const SITE = "thenuclearpulse.com";
 // The site's "broadsheet" palette (paper, ink, one blue accent). `gold` keeps
 // its name in the layouts below but holds the accent.
-const C = {
+export const C = {
   bg: "#f5f2ea",
   surface: "#e6e0d1",
   text: "#16140f",
@@ -42,16 +42,16 @@ function loadFonts() {
 
 // ── layout helpers ─────────────────────────────────────────────────────────
 
-function h(type, style, ...children) {
+export function h(type, style, ...children) {
   const flat = children.flat().filter((c) => c !== null && c !== undefined && c !== false);
   return { type, props: { style: { display: "flex", ...style }, children: flat.length === 1 ? flat[0] : flat } };
 }
 
 const fmtPct = (v) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}%`;
 
-function frame({ eyebrow, date }, ...content) {
+export function frame({ eyebrow, date, height = CARD_HEIGHT }, ...content) {
   return h("div", {
-    width: CARD_WIDTH, height: CARD_HEIGHT, flexDirection: "column", background: C.bg,
+    width: CARD_WIDTH, height, flexDirection: "column", background: C.bg,
     color: C.text, fontFamily: "Public Sans", padding: "56px 64px 44px",
   },
   h("div", { justifyContent: "space-between", alignItems: "center", marginBottom: 34, borderTop: `4px solid ${C.line}`, paddingTop: 18 },
@@ -148,6 +148,10 @@ const CARDS = { movers: moversCard, fleet: fleetCard, insider: insiderCard, odds
 export async function renderCardPng(card) {
   const build = CARDS[card?.type];
   if (!build) throw new Error(`Unknown card type: ${card?.type}`);
-  const svg = await satori(build(card), { width: CARD_WIDTH, height: CARD_HEIGHT, fonts: loadFonts() });
+  return drawPng(build(card), CARD_HEIGHT);
+}
+
+export async function drawPng(tree, height) {
+  const svg = await satori(tree, { width: CARD_WIDTH, height, fonts: loadFonts() });
   return new Resvg(svg, { fitTo: { mode: "width", value: CARD_WIDTH } }).render().asPng();
 }

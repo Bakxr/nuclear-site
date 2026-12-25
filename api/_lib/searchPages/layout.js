@@ -12,8 +12,37 @@ const NAV = [
   ["reactor-outages", "Reactor outages"],
 ];
 
-export function layout({ slug, path = slug, crumb, parent, title, description, h1, body, faq = [], jsonLd = [], noindex = false }) {
+// Only promise what the Sunday email carries (buildWeeklyEmail): the main
+// stories, the uranium price, the three biggest stock moves and insider buying.
+export const DEFAULT_OFFER = {
+  title: "The week in nuclear, every Sunday",
+  text: "A free five-minute email: top stories, the uranium price and the biggest stock moves.",
+};
+
+/** One sign-up form. `surface` names it in the sign-up records. */
+export function signupForm(surface, id) {
+  return `<form class="signup" data-signup="${esc(surface)}" novalidate>
+        <div class="signup-row">
+          <input id="${id}" type="email" name="email" placeholder="Your email" aria-label="Email address" aria-describedby="${id}-msg" autocomplete="email" autocapitalize="none" enterkeyhint="go" required />
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp" />
+          <button class="btn primary" type="submit">Sign up</button>
+        </div>
+        <p class="signup-msg" id="${id}-msg" role="status" aria-live="polite"></p>
+      </form>`;
+}
+
+/**
+ * `offer` is the newsletter pitch for this page. `share` is the version stamp
+ * and description of its preview image, drawn by api/_lib/shareCards.js; without
+ * it the site-wide image is used.
+ */
+export function layout({ slug, path = slug, crumb, parent, title, description, h1, body, faq = [], jsonLd = [], noindex = false, offer = DEFAULT_OFFER, share = null }) {
   const url = `${SITE}/${path}`;
+  const image = share ? `${SITE}/share/${path}?v=${encodeURIComponent(share.version)}` : `${SITE}/og.png?v=2`;
+  const imageAlt = share?.alt || "Nuclear Pulse: reactors, uranium, nuclear stocks and policy.";
+  // The site name is its own tag, so it isn't repeated in the shared headline.
+  const shareTitle = title.replace(/ \| Nuclear Pulse$/, "");
+  const surface = `seo-${slug}`;
   const crumbName = crumb || title.split(" | ")[0];
   const crumbs = [["Nuclear Pulse", ""], ...(parent ? [parent] : []), [crumbName, path]];
   const ld = [
@@ -40,14 +69,17 @@ export function layout({ slug, path = slug, crumb, parent, title, description, h
 ${noindex ? '<meta name="robots" content="noindex" />' : `<link rel="canonical" href="${url}" />`}
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Nuclear Pulse" />
-<meta property="og:title" content="${esc(title)}" />
+<meta property="og:title" content="${esc(shareTitle)}" />
 <meta property="og:description" content="${esc(description)}" />
 <meta property="og:url" content="${url}" />
-<meta property="og:image" content="${SITE}/og.png?v=2" />
+<meta property="og:image" content="${image}" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="${esc(imageAlt)}" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="${SITE}/og.png?v=2" />
+<meta name="twitter:site" content="@thenuclearpulse" />
+<meta name="twitter:image" content="${image}" />
+<meta name="twitter:image:alt" content="${esc(imageAlt)}" />
 <meta name="theme-color" content="#f5f2ea" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)" />
 <link rel="icon" type="image/png" href="/pwa-192.png" />
@@ -72,23 +104,20 @@ ${ld}
       <h1>${h1}</h1>
       ${body.intro}
     </div>
-    ${body.main}
-    <section class="cta" aria-label="Nuclear Pulse Pro">
-      <h2>Follow it every day</h2>
-      <p>The Nuclear Pulse terminal adds insider buying from SEC Form 4 filings, daily NRC status for every US reactor, and prediction-market odds on enrichment and policy. Try it free for 7 days.</p>
-      <div class="cta-row">
-        <a class="btn primary" href="/terminal">Start 7-day free trial</a>
+    ${offer ? `<section class="offer" data-signup-block aria-labelledby="offer-title">
+      <div class="offer-copy">
+        <h2 id="offer-title">${esc(offer.title)}</h2>
+        <p>${esc(offer.text)}</p>
       </div>
-      <form class="signup" data-signup="seo-${slug}" novalidate>
-        <label for="signup-email">Or get the free weekly briefing: uranium, reactors and nuclear stocks in five minutes, every Sunday.</label>
-        <div class="signup-row">
-          <input id="signup-email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required />
-          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp" />
-          <button class="btn ghost" type="submit">Subscribe free</button>
-        </div>
-        <p class="signup-msg" role="status" aria-live="polite"></p>
-      </form>
-    </section>
+      ${signupForm(`${surface}-top`, "signup-top")}
+    </section>` : ""}
+    ${body.main}
+    ${offer ? `<section class="cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">One email on Sunday, and you're caught up</h2>
+      <p>The main nuclear stories, the uranium price, the biggest stock moves and what insiders bought. Free, and you can unsubscribe with one click.</p>
+      ${signupForm(surface, "signup-end")}
+      <p class="cta-pro">Need it every day? The <a href="/terminal">Nuclear Pulse terminal</a> tracks insider trades, reactor status and prediction-market odds. Free for 7 days.</p>
+    </section>` : ""}
     ${faq.length ? `<section class="group" aria-labelledby="faq"><h2 id="faq">Questions</h2><div class="faq">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></section>` : ""}
   </main>
   <footer>

@@ -13,18 +13,18 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITE, esc, formatDate, joinNames, layout } from "../api/_lib/searchPages/layout.js";
-import { SMR_PROJECTS, SMR_REVIEWED_AT, SMR_STATUS_ORDER, compareSmrProjects } from "../src/data/smrProjects.js";
+import { SMR_PROJECTS, SMR_REVIEWED_AT, SMR_STAGE_NAMES, SMR_STATUS_ORDER, compareSmrProjects } from "../src/data/smrProjects.js";
 import { US_PLANTS } from "../src/data/usPlants.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
 
 // ── /smr-tracker ─────────────────────────────────────────────────────────
 const STAGES = {
-  Operational: ["Operating", "Producing power today."],
-  Construction: ["Under construction", "Being built now."],
-  Licensed: ["Approved, not yet being built", "The regulator has approved the design or issued a permit, but construction has not started."],
-  Licensing: ["In licensing", "Under formal review by a regulator."],
-  Design: ["Design stage", "Proposed, with no construction approval yet."],
+  Operational: [SMR_STAGE_NAMES.Operational, "Producing power today."],
+  Construction: [SMR_STAGE_NAMES.Construction, "Being built now."],
+  Licensed: [SMR_STAGE_NAMES.Licensed, "The regulator has approved the design or issued a permit, but construction has not started."],
+  Licensing: [SMR_STAGE_NAMES.Licensing, "Under formal review by a regulator."],
+  Design: [SMR_STAGE_NAMES.Design, "Proposed, with no construction approval yet."],
 };
 const TYPES = {
   PWR: "Pressurized water", BWR: "Boiling water", HTGR: "High-temperature gas", SFR: "Sodium-cooled fast", FHR: "Fluoride salt-cooled", MSR: "Molten salt",
@@ -67,6 +67,11 @@ function smrTrackerPage() {
   return layout({
     slug: "smr-tracker",
     crumb: "SMR tracker",
+    offer: {
+      title: "Follow what gets built next",
+      text: "New reactors, the uranium price and the week's biggest stock moves, in one free five-minute email every Sunday.",
+    },
+    share: { version: SMR_REVIEWED_AT, alt: `Where ${projects.length} small modular reactor projects stand: ${SMR_STATUS_ORDER.map((s) => `${at(s).length} ${STAGES[s][0].toLowerCase()}`).join(", ")}.` },
     title: `SMR Tracker ${year}: Small Modular Reactor Projects by Status | Nuclear Pulse`,
     description: `${operating.length} SMR designs operating, ${building.length} under construction. The status, developer, size and target date of ${projects.length} small modular reactor projects worldwide.`,
     h1: `Small modular reactor <em>tracker</em>`,

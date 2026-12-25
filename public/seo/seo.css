@@ -86,10 +86,9 @@ td .desc { display: block; color: var(--muted); font-size: 13.5px; margin-top: 2
 
 .cta { display: grid; gap: 14px; padding: 26px; border: 1px solid var(--line); border-top: 2px solid var(--text); }
 .cta p { margin: 0; color: var(--body); max-width: 60ch; }
-.cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.cta .cta-pro { font-size: 15px; color: var(--muted); }
 .btn { display: inline-block; padding: 12px 20px; border-radius: 3px; font-weight: 700; font-size: 14px; text-decoration: none; }
 .btn.primary { background: var(--gold); color: var(--on-accent); }
-.btn.ghost { border: 1px solid rgba(var(--accent-rgb), 0.45); color: var(--gold); }
 
 .faq { display: grid; gap: 0; border-top: 1px solid var(--line); }
 .faq details { border-bottom: 1px solid var(--line); padding-block: 14px; }
@@ -98,16 +97,26 @@ td .desc { display: block; color: var(--muted); font-size: 13.5px; margin-top: 2
 
 footer { padding-block: 24px 40px; border-top: 1px solid var(--line); font-size: 13px; color: var(--faint); display: flex; flex-wrap: wrap; gap: 8px 18px; }
 footer a { color: var(--muted); }
-.signup { display: grid; gap: 10px; margin-top: 6px; }
-.signup label { color: var(--body); font-size: 14px; }
-.signup-row { display: flex; flex-wrap: wrap; gap: 10px; }
-.signup input[type="email"] { flex: 1 1 220px; min-width: 0; padding: 12px 14px; border-radius: 3px; border: 1px solid rgba(var(--accent-rgb), 0.35); background: var(--bg); color: inherit; font: inherit; font-size: 16px; }
-.signup button { cursor: pointer; background: transparent; font-family: inherit; }
-.signup button[disabled] { opacity: 0.6; cursor: wait; }
+.offer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); align-items: center; gap: 14px 40px; padding-block: 20px; border-block: 1px solid var(--text); }
+.offer[hidden], .signup-row[hidden] { display: none; }
+.offer:not([hidden]) + .stats { border-top: 0; padding-top: 0; }
+.offer h2 { font-size: 23px; font-weight: 500; line-height: 1.2; letter-spacing: 0; }
+.offer p { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.signup { position: relative; }
+.cta .signup { max-width: 480px; }
+.signup-row { display: flex; }
+.signup input[type="email"] { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 3px 0 0 3px; border: 1px solid var(--faint); border-right: 0; background: var(--surface); color: inherit; font: 400 16px "Public Sans", system-ui, sans-serif; }
+.signup input::placeholder { color: var(--faint); opacity: 1; }
+.signup input[aria-invalid] { border-color: var(--down); }
+.signup input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.signup .btn { min-height: 48px; padding-block: 0; border: 0; border-radius: 0 3px 3px 0; font-family: inherit; font-size: 15px; white-space: nowrap; cursor: pointer; }
+.signup .btn:hover { background: var(--text); color: var(--bg); }
+.signup .btn[disabled] { opacity: 0.6; cursor: wait; }
+.link { padding: 0; border: 0; background: none; font: inherit; color: var(--gold); text-decoration: underline; cursor: pointer; }
 .signup .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.signup-msg { margin: 0; font-size: 13px; min-height: 1em; }
-.signup-msg.ok { color: var(--gold); }
-.signup-msg.err { color: var(--down); }
+.signup p.signup-msg { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--body); overflow-wrap: anywhere; }
+.signup p.signup-msg:empty { margin: 0; }
+.signup p.signup-msg.err { color: var(--down); }
 
 h3 { margin: 10px 0 0; font: 600 16px/1.4 "Public Sans", sans-serif; }
 h3 .meta { font-weight: 400; margin-left: 6px; }
@@ -167,6 +176,8 @@ th[aria-sort="descending"] button::after { content: " ↓"; }
   .top { flex-direction: column; align-items: flex-start; gap: 12px; }
   .top nav { gap: 8px 16px; }
   .stats { gap: 14px 28px; }
+  .offer { grid-template-columns: minmax(0, 1fr); }
+  .cta { padding: 20px 16px; }
   .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .stack, .stack tbody { display: block; }
   .stack tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; padding-block: 14px; border-bottom: 1px solid var(--line); }

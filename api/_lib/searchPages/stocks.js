@@ -16,7 +16,7 @@ const GROUP_TITLES = {
 };
 
 const groupId = (group) => group.replace(/\W+/g, "-").toLowerCase();
-const pctText = (v) => {
+export const pctText = (v) => {
   const size = Math.abs(v).toFixed(1);
   return `${size === "0.0" ? "" : v > 0 ? "+" : "−"}${size}%`;
 };
@@ -58,15 +58,32 @@ function sparkline(points) {
   return `<svg class="spark" viewBox="0 0 100 28" aria-hidden="true"><path d="${d}"/></svg>`;
 }
 
+/** Companies (not funds) ranked by the past month, best first. */
+export function monthMovers(stocks) {
+  const priced = stocks.filter((s) => s.group !== "Funds" && Number.isFinite(s.monthPct)).sort((a, b) => b.monthPct - a.monthPct);
+  return {
+    priced,
+    rising: priced.filter((s) => s.monthPct > 0).length,
+    asOf: stocks.map((s) => s.points.at(-1)?.date).filter(Boolean).sort().at(-1),
+    enough: priced.length >= 10,
+  };
+}
+
+export async function loadStocks() {
+  const tickers = STOCKS_BASE.map((s) => s.ticker);
+  const [quotes, histories, uranium] = (await Promise.allSettled([
+    fetchBatchQuotes(tickers),
+    fetchPriceHistories(tickers),
+    fetchUraniumPrice(),
+  ])).map((r) => (r.status === "fulfilled" ? r.value : null));
+  return { stocks: STOCKS_BASE.map((s) => summarizeStock(s, quotes?.[s.ticker], histories?.[s.ticker])), uranium };
+}
+
 export function renderStocksPage({ stocks, uranium = null }) {
   const groups = STOCK_GROUPS.map((group) => ({ group, rows: stocks.filter((s) => s.group === group) })).filter((g) => g.rows.length);
-  const companies = stocks.filter((s) => s.group !== "Funds");
-  const priced = companies.filter((s) => Number.isFinite(s.monthPct)).sort((a, b) => b.monthPct - a.monthPct);
+  const { priced, rising, asOf, enough: hasMovers } = monthMovers(stocks);
   const best = priced[0];
   const worst = priced.at(-1);
-  const rising = priced.filter((s) => s.monthPct > 0).length;
-  const asOf = stocks.map((s) => s.points.at(-1)?.date).filter(Boolean).sort().at(-1);
-  const hasMovers = priced.length >= 10;
 
   const movers = hasMovers
     ? `<p class="answer">${rising} of ${priced.length} nuclear and uranium companies are up over the past month. ${esc(best.name)} (${best.ticker}) has done best at ${pctText(best.monthPct)}, and ${esc(worst.name)} (${worst.ticker}) worst at ${pctText(worst.monthPct)}.</p>`
@@ -94,6 +111,13 @@ export function renderStocksPage({ stocks, uranium = null }) {
   return layout({
     slug: "uranium-stocks",
     crumb: "Uranium stocks",
+    offer: {
+      title: "Get the week's biggest moves on Sunday",
+      text: "The uranium price, the nuclear stocks that moved most and the news behind the week, in one free five-minute email.",
+    },
+    share: hasMovers
+      ? { version: asOf, alt: `Uranium and nuclear stocks over the past month: ${rising} of ${priced.length} are up. Best: ${best.name}, ${pctText(best.monthPct)}. Worst: ${worst.name}, ${pctText(worst.monthPct)}.` }
+      : null,
     title: "Uranium Stocks List: Prices for Miners, SMRs and ETFs | Nuclear Pulse",
     description: `${stocks.length} uranium and nuclear stocks and ETFs with prices and one-month and six-month performance, grouped into miners, fuel, reactors, utilities and funds.`,
     h1: `Uranium and nuclear <em>stocks</em>`,
@@ -121,14 +145,7 @@ export function renderStocksPage({ stocks, uranium = null }) {
 }
 
 export async function sendStocksPage(req, res) {
-  const tickers = STOCKS_BASE.map((s) => s.ticker);
-  const [quotes, histories, uranium] = (await Promise.allSettled([
-    fetchBatchQuotes(tickers),
-    fetchPriceHistories(tickers),
-    fetchUraniumPrice(),
-  ])).map((r) => (r.status === "fulfilled" ? r.value : null));
-
-  const stocks = STOCKS_BASE.map((s) => summarizeStock(s, quotes?.[s.ticker], histories?.[s.ticker]));
+  const { stocks, uranium } = await loadStocks();
   // The list is useful without prices, but don't let a bad minute linger.
   const missing = stocks.filter((s) => !s.price).length;
   return sendPage(req, res, { html: renderStocksPage({ stocks, uranium }), maxAge: missing > stocks.length / 3 ? 60 : 600 });
