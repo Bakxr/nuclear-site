@@ -99,7 +99,7 @@ describe('TerminalAccessPage', () => {
     });
   });
 
-  describe('after payment', () => {
+  describe('after checkout', () => {
     beforeEach(() => {
       vi.useFakeTimers();
       window.history.replaceState({}, '', '/terminal?checkout=success');
@@ -117,6 +117,10 @@ describe('TerminalAccessPage', () => {
       await act(() => vi.advanceTimersByTimeAsync(5000));
 
       expect(accessContext.refreshMembership).toHaveBeenCalledTimes(3);
+      expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+      // Trial sign-ups are not charged at checkout.
+      expect(screen.getByText(/You're signed up\. Your terminal will open/i)).toBeInTheDocument();
+      expect(screen.queryByText(/payment (received|went)/i)).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Switching on your access/i })).toBeDisabled();
       expect(screen.queryByRole('button', { name: /free trial/i })).not.toBeInTheDocument();
     });

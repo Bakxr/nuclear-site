@@ -50,10 +50,10 @@ function friendlyCodeError(error) {
 
 function buildStatusNotice({ checkout, billing, membership, syncSlow }) {
   if (checkout === "success" && syncSlow) {
-    return { tone: "warning", text: "Your payment went through, but access is taking longer than usual to switch on. Check again in a minute. If it still isn't open, email support@thenuclearpulse.com." };
+    return { tone: "warning", text: "You're signed up, but access is taking longer than usual to switch on. Check again in a minute. If it still isn't open, email support@thenuclearpulse.com." };
   }
   if (checkout === "success") {
-    return { tone: "success", text: "Payment received. Your terminal will open here in a few seconds." };
+    return { tone: "success", text: "You're signed up. Your terminal will open here in a few seconds." };
   }
   if (checkout === "cancelled") {
     return { tone: "warning", text: "Checkout was canceled. Your account is still ready whenever you want to activate access." };
@@ -138,7 +138,8 @@ export default function TerminalAccessPage({ onExitTerminal }) {
     }
   }, [user]);
 
-  // After payment, Stripe's webhook switches access on, usually within seconds.
+  // After checkout (a free trial for first-timers, a charge for returning
+  // subscribers, so the copy never says "paid"), Stripe's webhook switches access on, usually within seconds.
   // Check quietly for a while, then say plainly that it is taking longer.
   const awaitingAccess = queryState.checkout === "success" && Boolean(user) && !membershipLoading && accessState !== "active";
   useEffect(() => {
@@ -254,7 +255,7 @@ export default function TerminalAccessPage({ onExitTerminal }) {
   }
 
   const plan = PLAN_OPTIONS.find((option) => option.interval === selectedInterval) || PLAN_OPTIONS[1];
-  const step = user ? 3 : otpSent ? 2 : 1;
+  const step = awaitingAccess ? 4 : user ? 3 : otpSent ? 2 : 1;
   const lapsed = membership?.subscription_status && !membership?.terminal_access;
   // First-time subscribers get a trial (server-enforced: one per customer).
   const trialEligible = !membership?.stripe_subscription_id;
@@ -310,29 +311,34 @@ export default function TerminalAccessPage({ onExitTerminal }) {
             <div className="npa-notice" data-tone="warning">Sign-in is temporarily unavailable. Please try again shortly.</div>
           ) : null}
 
-          <div className="npa-seg" role="radiogroup" aria-label="Billing period">
-            {PLAN_OPTIONS.map((option) => (
-              <button
-                key={option.interval}
-                type="button"
-                role="radio"
-                aria-checked={selectedInterval === option.interval}
-                onClick={() => setSelectedInterval(option.interval)}
-              >
-                {option.name}
-                {option.badge ? <span className="npa-badge">{option.badge}</span> : null}
-              </button>
-            ))}
-          </div>
+          {/* Checkout is done: a plan picker here could show a plan they didn't choose. */}
+          {awaitingAccess ? null : (
+            <>
+              <div className="npa-seg" role="radiogroup" aria-label="Billing period">
+                {PLAN_OPTIONS.map((option) => (
+                  <button
+                    key={option.interval}
+                    type="button"
+                    role="radio"
+                    aria-checked={selectedInterval === option.interval}
+                    onClick={() => setSelectedInterval(option.interval)}
+                  >
+                    {option.name}
+                    {option.badge ? <span className="npa-badge">{option.badge}</span> : null}
+                  </button>
+                ))}
+              </div>
 
-          <div className="npa-price">
-            <span className="npa-price-num">${plan.price}</span>
-            <span className="npa-price-cad">{plan.cadence}</span>
-          </div>
-          <p className="npa-price-note">
-            {trialEligible ? <><strong className="npt-gold">{TRIAL_DAYS} days free</strong>, then ${plan.price}{plan.cadence}. </> : null}
-            {plan.note}
-          </p>
+              <div className="npa-price">
+                <span className="npa-price-num">${plan.price}</span>
+                <span className="npa-price-cad">{plan.cadence}</span>
+              </div>
+              <p className="npa-price-note">
+                {trialEligible ? <><strong className="npt-gold">{TRIAL_DAYS} days free</strong>, then ${plan.price}{plan.cadence}. </> : null}
+                {plan.note}
+              </p>
+            </>
+          )}
 
           <ol className="npa-steps" aria-label="Checkout steps">
             {["Email", "Verify", "Checkout"].map((label, index) => (
