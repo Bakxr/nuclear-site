@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { ENERGY_COMPARISON, ENERGY_SOURCE_COLORS, STATUS_COLORS } from "../../data/constants.js";
-import { normalizeCountryName } from "../../utils/countries.js";
+import { ENERGY_COMPARISON, ENERGY_SOURCE_COLORS, NUCLEAR_SHARE_CHECKED_AT, NUCLEAR_SHARE_YEAR, STATUS_COLORS } from "../../data/constants.js";
+import { getCountryProfile, normalizeCountryName } from "../../utils/countries.js";
 import { fadeUp, staggerContainer } from "./animations.js";
 import { SectionHeader } from "./shared.jsx";
 
@@ -40,7 +40,7 @@ export default function DataSection({
         <SectionHeader
           index="01"
           label="Global Data"
-          meta="IAEA PRIS · Our World in Data"
+          meta="World Nuclear Association · IAEA"
           title="Where nuclear is already real"
           lede="See which countries are betting biggest on nuclear, and why the numbers keep making the case for it. This is the signal behind the weekly briefing."
         />
@@ -320,20 +320,22 @@ export default function DataSection({
                                     >
                                       View on globe
                                     </button>
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        setSelectedCountry(c.country);
-                                      }}
-                                      className="np-data-chip"
-                                      style={{
-                                        background: "transparent",
-                                        color: "var(--np-accent)",
-                                        border: "1px solid rgba(var(--np-accent-rgb), 0.3)",
-                                      }}
-                                    >
-                                      Country profile
-                                    </button>
+                                    {getCountryProfile(c.country) ? (
+                                      <button
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setSelectedCountry(c.country);
+                                        }}
+                                        className="np-data-chip"
+                                        style={{
+                                          background: "transparent",
+                                          color: "var(--np-accent)",
+                                          border: "1px solid rgba(var(--np-accent-rgb), 0.3)",
+                                        }}
+                                      >
+                                        Country profile
+                                      </button>
+                                    ) : null}
                                   </div>
                                 </div>
                               </motion.div>
@@ -357,6 +359,9 @@ export default function DataSection({
                         {dataShowAll ? "Show less" : `Show all ${totalCountries} countries`}
                       </button>
                     </div>
+                    <p style={{ margin: "16px 0 0", fontSize: 11, lineHeight: 1.6, color: "var(--np-text-faint)", textAlign: "center" }}>
+                      Share of electricity is for {NUCLEAR_SHARE_YEAR}. Reactors are those able to run; Japan counts only units that have restarted. Source: World Nuclear Association, checked {NUCLEAR_SHARE_CHECKED_AT}.
+                    </p>
                   </motion.div>
                 ) : (
                   <motion.div

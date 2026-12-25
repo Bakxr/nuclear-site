@@ -170,6 +170,7 @@ function titleCase(value) {
 /**
  * Merges curated plants with PRIS stations.
  * - Curated plants matched to a PRIS station take PRIS status/units/capacity.
+ *   A curated `statusOverride` wins where PRIS's status would mislead.
  * - Curated duplicates of one station (e.g. "Changjiang" + "Changjiang 3-4")
  *   collapse into the first entry; PRIS construction units ride along as
  *   `underConstruction`.
@@ -207,9 +208,11 @@ export function mergePlants(curated, stations, coords = {}) {
     matches.forEach((s) => used.add(s.key));
     const station = combine(matches);
     const { underConstruction, ...figures } = stationFigures(station);
+    const { statusOverride, ...entry } = plant;
     plants.push({
-      ...plant,
+      ...entry,
       ...figures,
+      ...(statusOverride ? { status: statusOverride } : {}),
       ...(underConstruction ? { underConstruction } : {}),
       type: plant.type || station.operating[0]?.model || station.construction[0]?.model,
       source: "iaea",

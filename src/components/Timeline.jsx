@@ -8,7 +8,7 @@ export default function Timeline() {
       {TIMELINE_EVENTS.map((event) => {
         const eraColor = ERA_COLORS[event.era] || "var(--np-c-gold)";
         return (
-          <li key={event.year}>
+          <li key={event.title}>
             <div className="np-chronology-year">{event.year}</div>
             <div className="np-chronology-entry">
               <div className="np-chronology-era" style={{ color: eraColor }}>{event.era}</div>

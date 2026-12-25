@@ -1,6 +1,8 @@
 // Curated plant list: coordinates, display names and entries IAEA PRIS lacks.
 // Status, unit counts and capacity are refreshed from PRIS on every build
-// (scripts/sync-plants.mjs); import NUCLEAR_PLANTS from ./plants.js instead.
+// (scripts/sync-plants.mjs), except where `statusOverride` is set: Zaporizhzhia
+// is "operational" in PRIS but has generated nothing since September 2022.
+// Import NUCLEAR_PLANTS from ./plants.js instead.
 export const CURATED_PLANTS = [
   // CANADA (all 4 operating stations + SMR construction)
   { name: "Bruce A & B", country: "Canada", lat: 44.33, lng: -81.60, capacity: 6288, status: "Operating", reactors: 8, type: "PHWR (CANDU)" },
@@ -73,7 +75,7 @@ export const CURATED_PLANTS = [
   { name: "Sequoyah", country: "USA", lat: 35.23, lng: -85.09, capacity: 2442, status: "Operating", reactors: 2, type: "PWR" },
   { name: "Watts Bar", country: "USA", lat: 35.60, lng: -84.79, capacity: 2331, status: "Operating", reactors: 2, type: "PWR" },
   { name: "Arkansas Nuclear One", country: "USA", lat: 35.31, lng: -93.23, capacity: 1837, status: "Operating", reactors: 2, type: "PWR" },
-  // FRANCE (56 reactors total)
+  // FRANCE
   { name: "Gravelines", country: "France", lat: 51.01, lng: 2.11, capacity: 5460, status: "Operating", reactors: 6, type: "PWR" },
   { name: "Cattenom", country: "France", lat: 49.41, lng: 6.22, capacity: 5200, status: "Operating", reactors: 4, type: "PWR" },
   { name: "Paluel", country: "France", lat: 49.86, lng: 0.63, capacity: 5320, status: "Operating", reactors: 4, type: "PWR" },
@@ -92,7 +94,7 @@ export const CURATED_PLANTS = [
   { name: "Bugey", country: "France", lat: 45.80, lng: 5.27, capacity: 3580, status: "Operating", reactors: 4, type: "PWR" },
   { name: "Golfech", country: "France", lat: 44.11, lng: 0.85, capacity: 2620, status: "Operating", reactors: 2, type: "PWR" },
   { name: "Blayais", country: "France", lat: 45.26, lng: -0.69, capacity: 3640, status: "Operating", reactors: 4, type: "PWR" },
-  // CHINA (57+ reactors)
+  // CHINA
   { name: "Tianwan", country: "China", lat: 34.69, lng: 119.46, capacity: 6530, status: "Operating", reactors: 6, type: "PWR" },
   { name: "Taishan", country: "China", lat: 21.91, lng: 112.98, capacity: 3380, status: "Operating", reactors: 2, type: "EPR" },
   { name: "Fuqing", country: "China", lat: 25.44, lng: 119.44, capacity: 5000, status: "Operating", reactors: 6, type: "PWR/HPR1000" },
@@ -102,19 +104,18 @@ export const CURATED_PLANTS = [
   { name: "Changjiang", country: "China", lat: 19.47, lng: 108.90, capacity: 1300, status: "Operating", reactors: 2, type: "PWR" },
   { name: "Yangjiang", country: "China", lat: 21.71, lng: 112.26, capacity: 6000, status: "Operating", reactors: 6, type: "PWR" },
   { name: "Fangchenggang", country: "China", lat: 21.64, lng: 108.53, capacity: 4060, status: "Operating", reactors: 4, type: "PWR" },
-  { name: "Ningde", country: "China", lat: 27.16, lng: 120.26, capacity: 4354, status: "Operating", reactors: 4, type: "PWR" },
+  { name: "Ningde", country: "China", lat: 27.04, lng: 120.29, capacity: 4354, status: "Operating", reactors: 4, type: "PWR" },
   { name: "Zhangzhou", country: "China", lat: 24.08, lng: 117.83, capacity: 1126, status: "Operating", reactors: 1, type: "HPR1000" },
   { name: "Sanmen", country: "China", lat: 29.10, lng: 121.42, capacity: 2500, status: "Operating", reactors: 2, type: "AP1000" },
   { name: "Haiyang", country: "China", lat: 36.69, lng: 121.14, capacity: 2500, status: "Operating", reactors: 2, type: "AP1000" },
   { name: "Qinshan", country: "China", lat: 30.44, lng: 120.95, capacity: 6566, status: "Operating", reactors: 9, type: "PWR/PHWR" },
   { name: "Fangjiashan", country: "China", lat: 30.43, lng: 120.97, capacity: 2108, status: "Operating", reactors: 2, type: "PWR" },
-  { name: "Hongshiding", country: "China", lat: 40.50, lng: 121.47, capacity: 2220, status: "Operating", reactors: 2, type: "PWR" },
   // SOUTH KOREA
   { name: "Hanul", country: "South Korea", lat: 37.09, lng: 129.38, capacity: 5881, status: "Operating", reactors: 6, type: "PWR" },
   { name: "Hanbit", country: "South Korea", lat: 35.41, lng: 126.42, capacity: 5875, status: "Operating", reactors: 6, type: "PWR" },
   { name: "Shin-Kori", country: "South Korea", lat: 35.32, lng: 129.29, capacity: 5600, status: "Operating", reactors: 4, type: "PWR/APR1400" },
   { name: "Wolsong", country: "South Korea", lat: 35.71, lng: 129.47, capacity: 2779, status: "Operating", reactors: 4, type: "PHWR/PWR" },
-  // JAPAN (33 reactors, many idle post-Fukushima)
+  // JAPAN (many idle since Fukushima)
   { name: "Kashiwazaki-Kariwa", country: "Japan", lat: 37.43, lng: 138.60, capacity: 7965, status: "Idle", reactors: 7, type: "BWR/ABWR" },
   { name: "Ohi", country: "Japan", lat: 35.54, lng: 135.65, capacity: 4710, status: "Operating", reactors: 4, type: "PWR" },
   { name: "Takahama", country: "Japan", lat: 35.52, lng: 135.50, capacity: 3392, status: "Operating", reactors: 4, type: "PWR" },
@@ -130,12 +131,12 @@ export const CURATED_PLANTS = [
   { name: "Mihama", country: "Japan", lat: 35.70, lng: 135.96, capacity: 1650, status: "Idle", reactors: 3, type: "PWR" },
   { name: "Tsuruga", country: "Japan", lat: 35.75, lng: 136.02, capacity: 1160, status: "Idle", reactors: 2, type: "PWR/BWR" },
   { name: "Shika", country: "Japan", lat: 37.06, lng: 136.72, capacity: 1746, status: "Idle", reactors: 2, type: "BWR/ABWR" },
-  // RUSSIA (36+ reactors)
+  // RUSSIA
   { name: "Leningrad II", country: "Russia", lat: 59.83, lng: 29.05, capacity: 4532, status: "Operating", reactors: 4, type: "VVER" },
   { name: "Novovoronezh II", country: "Russia", lat: 51.27, lng: 39.22, capacity: 2400, status: "Operating", reactors: 2, type: "VVER" },
   { name: "Rostov", country: "Russia", lat: 47.59, lng: 42.35, capacity: 4027, status: "Operating", reactors: 4, type: "VVER" },
   { name: "Balakovo", country: "Russia", lat: 52.09, lng: 47.96, capacity: 4000, status: "Operating", reactors: 4, type: "VVER" },
-  { name: "Kalinin", country: "Russia", lat: 57.67, lng: 35.50, capacity: 4000, status: "Operating", reactors: 4, type: "VVER" },
+  { name: "Kalinin", country: "Russia", lat: 57.91, lng: 35.06, capacity: 4000, status: "Operating", reactors: 4, type: "VVER" },
   { name: "Kursk", country: "Russia", lat: 51.67, lng: 35.59, capacity: 4000, status: "Operating", reactors: 4, type: "RBMK" },
   { name: "Kursk II", country: "Russia", lat: 51.67, lng: 35.60, capacity: 2510, status: "Construction", reactors: 2, type: "VVER" },
   { name: "Smolensk", country: "Russia", lat: 54.16, lng: 33.23, capacity: 3000, status: "Operating", reactors: 3, type: "RBMK" },
@@ -149,7 +150,7 @@ export const CURATED_PLANTS = [
   { name: "Sizewell C", country: "UK", lat: 52.22, lng: 1.64, capacity: 3200, status: "Construction", reactors: 2, type: "EPR" },
   { name: "Torness", country: "UK", lat: 55.97, lng: -2.41, capacity: 1185, status: "Shutdown", reactors: 2, type: "AGR" },
   // UKRAINE
-  { name: "Zaporizhzhia", country: "Ukraine", lat: 47.51, lng: 34.58, capacity: 5700, status: "Shutdown", reactors: 6, type: "VVER" },
+  { name: "Zaporizhzhia", country: "Ukraine", lat: 47.51, lng: 34.58, capacity: 5700, status: "Idle", reactors: 6, type: "VVER", statusOverride: "Idle" },
   { name: "Rivne", country: "Ukraine", lat: 51.33, lng: 25.90, capacity: 2835, status: "Operating", reactors: 4, type: "VVER" },
   { name: "South Ukraine", country: "Ukraine", lat: 47.81, lng: 31.22, capacity: 3000, status: "Operating", reactors: 3, type: "VVER" },
   { name: "Khmelnytskyi", country: "Ukraine", lat: 50.30, lng: 26.65, capacity: 2000, status: "Operating", reactors: 2, type: "VVER" },
@@ -171,7 +172,7 @@ export const CURATED_PLANTS = [
   { name: "Doel", country: "Belgium", lat: 51.33, lng: 4.26, capacity: 2911, status: "Operating", reactors: 4, type: "PWR" },
   { name: "Tihange", country: "Belgium", lat: 50.53, lng: 5.27, capacity: 3016, status: "Operating", reactors: 3, type: "PWR" },
   { name: "Cernavod\u0103", country: "Romania", lat: 44.32, lng: 28.06, capacity: 1413, status: "Operating", reactors: 2, type: "PHWR (CANDU)" },
-  { name: "Dukovany", country: "Czech Rep.", lat: 51.09, lng: 16.15, capacity: 2040, status: "Operating", reactors: 4, type: "VVER" },
+  { name: "Dukovany", country: "Czech Rep.", lat: 49.09, lng: 16.15, capacity: 2040, status: "Operating", reactors: 4, type: "VVER" },
   { name: "Temel\u00edn", country: "Czech Rep.", lat: 49.18, lng: 14.38, capacity: 2160, status: "Operating", reactors: 2, type: "VVER" },
   { name: "Mochovce", country: "Slovakia", lat: 48.28, lng: 18.44, capacity: 1966, status: "Operating", reactors: 4, type: "VVER" },
   { name: "Bohunice", country: "Slovakia", lat: 48.49, lng: 17.72, capacity: 942, status: "Operating", reactors: 2, type: "VVER" },
@@ -181,7 +182,7 @@ export const CURATED_PLANTS = [
   { name: "Almaraz", country: "Spain", lat: 39.81, lng: -5.69, capacity: 1959, status: "Operating", reactors: 2, type: "PWR" },
   { name: "Asc\u00f3", country: "Spain", lat: 41.20, lng: 0.57, capacity: 2011, status: "Operating", reactors: 2, type: "PWR" },
   { name: "Leibstadt", country: "Switzerland", lat: 47.60, lng: 8.18, capacity: 1220, status: "Operating", reactors: 1, type: "BWR" },
-  { name: "G\u00f6sgen", country: "Switzerland", lat: 47.37, lng: 7.79, capacity: 1010, status: "Operating", reactors: 1, type: "PWR" },
+  { name: "G\u00f6sgen", country: "Switzerland", lat: 47.37, lng: 7.97, capacity: 1010, status: "Operating", reactors: 1, type: "PWR" },
   // SOUTH AMERICA
   { name: "Angra", country: "Brazil", lat: -23.01, lng: -44.46, capacity: 1884, status: "Operating", reactors: 2, type: "PWR" },
   { name: "Atucha", country: "Argentina", lat: -34.07, lng: -59.21, capacity: 1041, status: "Operating", reactors: 2, type: "PHWR" },
@@ -190,18 +191,16 @@ export const CURATED_PLANTS = [
   { name: "Karachi (KANUPP)", country: "Pakistan", lat: 24.84, lng: 66.78, capacity: 2200, status: "Operating", reactors: 3, type: "PHWR/PWR" },
   // CHINA - Under Construction
   { name: "Shidaowan", country: "China", lat: 37.10, lng: 122.46, capacity: 2500, status: "Construction", reactors: 2, type: "CAP1400 (Guohe One)" },
-  { name: "Xudabao", country: "China", lat: 39.72, lng: 119.18, capacity: 2260, status: "Construction", reactors: 2, type: "HPR1000" },
-  { name: "Taipingling", country: "China", lat: 30.39, lng: 113.87, capacity: 2260, status: "Construction", reactors: 2, type: "HPR1000" },
+  { name: "Xudabao", country: "China", lat: 40.35, lng: 120.55, capacity: 2260, status: "Construction", reactors: 2, type: "CAP1000/VVER" },
+  { name: "Taipingling", country: "China", lat: 22.69, lng: 114.98, capacity: 2260, status: "Construction", reactors: 2, type: "HPR1000" },
   { name: "Xiapu", country: "China", lat: 26.95, lng: 120.00, capacity: 1260, status: "Construction", reactors: 2, type: "CFR600" },
-  { name: "Lianjiang", country: "China", lat: 26.30, lng: 119.80, capacity: 2260, status: "Construction", reactors: 2, type: "HPR1000" },
+  { name: "Lianjiang", country: "China", lat: 21.55, lng: 109.81, capacity: 2260, status: "Construction", reactors: 2, type: "CAP1000" },
   { name: "Changjiang 3-4", country: "China", lat: 19.48, lng: 108.91, capacity: 2260, status: "Construction", reactors: 2, type: "HPR1000" },
   { name: "Bailong", country: "China", lat: 21.55, lng: 108.29, capacity: 2500, status: "Construction", reactors: 2, type: "CAP1000" },
   // INDIA - Under Construction
   { name: "Kakrapar 5-6", country: "India", lat: 21.25, lng: 73.36, capacity: 1400, status: "Construction", reactors: 2, type: "PHWR" },
   { name: "Rajasthan 7-8", country: "India", lat: 24.89, lng: 75.59, capacity: 1400, status: "Construction", reactors: 2, type: "PHWR" },
   { name: "Kudankulam 3-4", country: "India", lat: 8.18, lng: 77.72, capacity: 2000, status: "Construction", reactors: 2, type: "VVER" },
-  { name: "Gorakhpur", country: "India", lat: 24.07, lng: 82.55, capacity: 1400, status: "Construction", reactors: 2, type: "PHWR" },
-  { name: "Chutka", country: "India", lat: 22.24, lng: 78.27, capacity: 1400, status: "Construction", reactors: 2, type: "PHWR" },
   // SOUTH KOREA - Under Construction
   { name: "Shin-Hanul 3-4", country: "South Korea", lat: 37.10, lng: 129.39, capacity: 2800, status: "Construction", reactors: 2, type: "APR1400" },
   // USA - Under Construction

@@ -912,7 +912,7 @@ export default function NuclearPulse() {
       getValue = c => c.nuclear;
     }
     const max = getValue(sorted[0]) || 1;
-    const half = Math.ceil(sorted.length / 2);
+    const half = Math.min(10, sorted.length);
     return { sortedNuclearShare: sorted, getBarWidth: c => (getValue(c) / max) * 100, totalCountries: sorted.length, halfCount: half };
   }, [dataSort]);
 
