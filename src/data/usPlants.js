@@ -39,8 +39,10 @@ export const US_PLANTS = [
   row("Nine Mile Point", "Nine Mile Point", "Oswego", "New York", "Constellation", { ticker: "CEG" }),
   row("North Anna", "North Anna", "Mineral", "Virginia", "Dominion Energy", { ticker: "D" }),
   row("Oconee", "Oconee", "Seneca", "South Carolina", "Duke Energy", { ticker: "DUK" }),
+  // Counted apart from outages until the NRC first reports it above 0%.
   row("Palisades", "Palisades", "Covert", "Michigan", "Holtec", {
-    note: "Palisades was shut down in 2022. Holtec is working to restart it, so it is not an ordinary outage.",
+    awaitingRestart: true,
+    note: "Palisades was shut down in 2022 and Holtec is working to restart it. The NRC lists it at 0%, but it is not counted as an outage here.",
   }),
   row("Palo Verde", "Palo Verde", "Tonopah", "Arizona", "Arizona Public Service"),
   row("Peach Bottom", "Peach Bottom", "Delta", "Pennsylvania", "Constellation", { ticker: "CEG" }),

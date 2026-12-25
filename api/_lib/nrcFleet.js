@@ -12,16 +12,16 @@ function statusUrl(year) {
   return `https://www.nrc.gov/reading-rm/doc-collections/event-status/reactor-status/${year}/${year}PowerStatus.txt`;
 }
 
-async function fetchText(url) {
+async function fetchText(url, timeoutMs = FETCH_TIMEOUT_MS) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
       signal: controller.signal,
       headers: { "user-agent": "NuclearPulseBot/1.0" },
     });
     if (!res.ok) throw new Error(`nrc:${res.status}`);
-    return res.text();
+    return await res.text();
   } finally {
     clearTimeout(timer);
   }
@@ -123,7 +123,17 @@ export function parseFleetHistory(text, maxDays = HISTORY_DAYS) {
   };
 }
 
+// nrc.gov is sometimes slow or refuses the first request; the second usually works.
+const fetchYear = (year) => fetchText(statusUrl(year), 20_000).catch(() => fetchText(statusUrl(year), 20_000));
+
 let historyInFlight = null;
+
+/** The single-day snapshot in the history shape, for when the yearly files fail. */
+export function historyFromStatus(status) {
+  const date = toIsoDate(status?.reportDate);
+  if (!date || !status.units?.length) return null;
+  return { dates: [date], units: Object.fromEntries(status.units.map((u) => [u.unit, [u.power]])) };
+}
 
 /** Up to a year of daily readings for every US unit. Null when unavailable. */
 export async function fetchNrcFleetHistory() {
@@ -133,7 +143,7 @@ export async function fetchNrcFleetHistory() {
   historyInFlight ??= (async () => {
     try {
       const year = new Date().getUTCFullYear();
-      const files = await Promise.allSettled([fetchText(statusUrl(year)), fetchText(statusUrl(year - 1))]);
+      const files = await Promise.allSettled([fetchYear(year), fetchYear(year - 1)]);
       files.forEach((f, i) => {
         if (f.status === "rejected") console.warn(`[nrc-fleet] ${year - i} status file failed:`, f.reason?.message || f.reason);
       });

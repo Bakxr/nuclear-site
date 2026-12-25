@@ -36,6 +36,8 @@ export function stepChart({ dates, values, max, ticks, suffix = "", label }) {
       line += `V${y(v)}`;
       area += `V${y(v)}`;
     }
+    // Draw one segment per run of equal values.
+    while (i + 1 < values.length && values[i + 1] === v) i += 1;
     line += `H${x(i + 1)}`;
     area += `H${x(i + 1)}`;
   }

@@ -3,7 +3,7 @@
 
 import { US_PLANTS, plantBySlug, plantForUnit } from "../../../src/data/usPlants.js";
 import { NUCLEAR_PLANTS } from "../../../src/data/plants.js";
-import { fetchNrcFleetHistory } from "../nrcFleet.js";
+import { fetchNrcFleetHistory, fetchNrcFleetStatus, historyFromStatus } from "../nrcFleet.js";
 import { SITE, esc, formatDate, joinNames, layout, sendPage } from "./layout.js";
 import { stepChart } from "./stepChart.js";
 
@@ -42,21 +42,24 @@ export function describeUnits({ dates, units }) {
     const power = values.at(-1);
     const outages = findOutages(dates, values);
     const current = outages.at(-1)?.ongoing ? outages.at(-1) : null;
+    const plant = plantForUnit(unit);
+    // Never above 0% in our records: still shut, not on an outage.
+    const awaitingRestart = Boolean(plant?.awaitingRestart && current?.openStart);
     return {
       unit,
       power,
       previous: values.at(-2) ?? null,
       values,
-      outages,
+      outages: awaitingRestart ? [] : outages,
       current,
-      plant: plantForUnit(unit),
-      state: power === 0 ? "offline" : power < FULL_POWER ? "reduced" : "full",
+      plant,
+      state: awaitingRestart ? "restart" : power === 0 ? "offline" : power < FULL_POWER ? "reduced" : "full",
     };
   });
 }
 
-const STATE_LABEL = { offline: "Offline", reduced: "Reduced", full: "Full power" };
-const pill = (u) => `<span class="pill ${{ offline: "down", reduced: "warn", full: "up" }[u.state]}">${STATE_LABEL[u.state]}</span>`;
+const STATE_LABEL = { offline: "Offline", reduced: "Reduced", full: "Full power", restart: "Not restarted" };
+const pill = (u) => `<span class="pill ${{ offline: "down", reduced: "warn", full: "up", restart: "faint" }[u.state]}">${STATE_LABEL[u.state]}</span>`;
 const unitLink = (u) => (u.plant ? `<a href="/reactor-outages/${u.plant.slug}">${esc(u.unit)}</a>` : esc(u.unit));
 const since = (u) => (u.current.openStart ? `Before ${formatDate(u.current.from)}` : formatDate(u.current.from));
 const sinceDays = (u) => `${u.current.openStart ? "Over " : ""}${plural(u.current.days, "day")}`;
@@ -97,7 +100,9 @@ function changesSection(units, dates) {
 export function renderOutagesPage(history) {
   const { dates } = history;
   const latest = dates.at(-1);
-  const units = describeUnits(history);
+  const all = describeUnits(history);
+  const waiting = all.filter((u) => u.state === "restart");
+  const units = all.filter((u) => u.state !== "restart");
   const by = (state) => units.filter((u) => u.state === state);
   const offline = by("offline").sort((a, b) => b.current.days - a.current.days || a.unit.localeCompare(b.unit));
   const reduced = by("reduced").sort((a, b) => a.power - b.power);
@@ -107,12 +112,11 @@ export function renderOutagesPage(history) {
   const names = offline.map((u) => u.unit);
 
   const answer = offline.length
-    ? `${offline.length} of ${units.length} US power reactors ${verb} offline: ${joinNames(names)}.`
-    : `None of the ${units.length} US power reactors is offline.`;
+    ? `${offline.length} of ${units.length} operating US reactors ${verb} offline: ${joinNames(names)}.`
+    : `None of the ${units.length} operating US reactors is offline.`;
   const metaAnswer = names.length > 5
-    ? `${offline.length} of ${units.length} US power reactors are offline, including ${joinNames(names.slice(0, 3))}.`
+    ? `${offline.length} of ${units.length} operating US reactors are offline, including ${joinNames(names.slice(0, 3))}.`
     : answer;
-  const notes = [...new Set(offline.map((u) => u.plant?.note).filter(Boolean))];
 
   const offlineByDay = dates.map((_, i) => units.filter((u) => u.values[i] === 0).length);
   const peak = Math.max(...offlineByDay);
@@ -128,16 +132,16 @@ export function renderOutagesPage(history) {
       <div class="stat"><b>${offline.length}</b><span>Offline</span></div>
       <div class="stat"><b>${reduced.length}</b><span>Reduced power</span></div>
       <div class="stat"><b>${full.length}</b><span>At or near full power</span></div>
-      <div class="stat"><b>${units.length}</b><span>Reactors in the report</span></div>
+      <div class="stat"><b>${units.length}</b><span>Operating reactors</span></div>
     </div>
     ${offline.length ? `<section class="group" aria-labelledby="offline">
       <h2 id="offline">Offline now</h2>
       <div class="table-wrap"><table class="stack">
-        <thead><tr><th>Reactor</th><th>Location</th><th>Operator</th><th>Offline since</th><th class="num">So far</th></tr></thead>
-        <tbody>${offline.map((u) => `<tr><td class="lead">${unitLink(u)}</td><td data-label="Location">${u.plant ? esc(`${u.plant.near}, ${u.plant.state}`) : "—"}</td><td data-label="Operator">${esc(u.plant?.operator ?? "—")}</td><td data-label="Offline since">${since(u)}</td><td class="num" data-label="So far">${sinceDays(u)}</td></tr>`).join("")}</tbody>
+        <thead><tr><th>Reactor</th><th>Location</th><th>Operator</th>${dates.length > 1 ? `<th>Offline since</th><th class="num">So far</th>` : ""}</tr></thead>
+        <tbody>${offline.map((u) => `<tr><td class="lead">${unitLink(u)}</td><td data-label="Location">${u.plant ? esc(`${u.plant.near}, ${u.plant.state}`) : "—"}</td><td data-label="Operator">${esc(u.plant?.operator ?? "—")}</td>${dates.length > 1 ? `<td data-label="Offline since">${since(u)}</td><td class="num" data-label="So far">${sinceDays(u)}</td>` : ""}</tr>`).join("")}</tbody>
       </table></div>
-      ${notes.map((n) => `<p class="note">${esc(n)}</p>`).join("")}
     </section>` : ""}
+    ${waiting.map((u) => `<p class="note">${esc(u.plant.note)} <a href="/reactor-outages/${u.plant.slug}">More on ${esc(u.plant.name)}</a></p>`).join("")}
     ${reduced.length ? `<section class="group" aria-labelledby="reduced">
       <h2 id="reduced">Running at reduced power</h2>
       <div class="table-wrap"><table class="stack">
@@ -160,7 +164,7 @@ export function renderOutagesPage(history) {
       </div>
       <div class="table-wrap"><table class="stack compact" id="fleet" data-sortable>
         <thead><tr><th>Reactor</th><th>State</th><th>Operator</th><th class="num">Power</th><th>Status</th></tr></thead>
-        <tbody>${units.map((u) => `<tr><td class="lead">${unitLink(u)}</td><td data-label="State">${esc(u.plant?.state ?? "—")}</td><td data-label="Operator">${esc(u.plant?.operator ?? "—")}</td>${powerCell(u)}<td data-label="Status">${pill(u)}</td></tr>`).join("\n")}</tbody>
+        <tbody>${all.map((u) => `<tr><td class="lead">${unitLink(u)}</td><td data-label="State">${esc(u.plant?.state ?? "—")}</td><td data-label="Operator">${esc(u.plant?.operator ?? "—")}</td>${powerCell(u)}<td data-label="Status">${pill(u)}</td></tr>`).join("\n")}</tbody>
       </table></div>
     </section>
     <section class="group" aria-labelledby="states">
@@ -201,7 +205,9 @@ export function renderOutagesPage(history) {
   });
 }
 
-const statusSentence = (u) => (u.state === "offline"
+const statusSentence = (u) => (u.state === "restart"
+  ? `${u.unit} has not restarted and is at 0% power`
+  : u.state === "offline"
   ? `${u.unit} is offline${u.current.openStart ? "" : ` and has been since ${formatDate(u.current.from)}`}`
   : `${u.unit} is running at ${u.power}% power`);
 
@@ -232,7 +238,7 @@ export function renderPlantPage(plant, history) {
       ${units.map((u) => `<div class="stat"><b>${u.power}%</b><span>${esc(u.unit)}</span></div>`).join("")}
     </div>
     ${plant.note ? `<p class="note">${esc(plant.note)}</p>` : ""}
-    <section class="group" aria-labelledby="history">
+    ${dates.length > 1 ? `<section class="group" aria-labelledby="history">
       <h2 id="history">Power output, day by day</h2>
       ${units.map((u) => `<h3>${esc(u.unit)} <span class="meta">averaged ${average(u)}% from ${period}</span></h3>
       ${stepChart({ dates, values: u.values, max: 100, ticks: [0, 50, 100], suffix: "%", label: `${u.unit} daily power, ${period}. Average ${average(u)}%, now ${u.power}%.` })}`).join("\n")}
@@ -242,8 +248,8 @@ export function renderPlantPage(plant, history) {
       ${outages.length ? `<div class="table-wrap"><table class="stack">
         <thead><tr><th>Reactor</th><th>First day at 0%</th><th>Last day at 0%</th><th class="num">Length</th></tr></thead>
         <tbody>${outages.map((o) => `<tr><td class="lead">${esc(o.unit)}</td><td data-label="First day at 0%">${o.openStart ? "Before " : ""}${formatDate(o.from)}</td><td data-label="Last day at 0%">${o.ongoing ? "Still offline" : formatDate(o.to)}</td><td class="num" data-label="Length">${o.openStart ? "Over " : ""}${plural(o.days, "day")}</td></tr>`).join("")}</tbody>
-      </table></div>` : `<p>No day at 0% power in the NRC reports from ${period}.</p>`}
-    </section>
+      </table></div>` : units.every((u) => u.state === "restart") ? `<p>At 0% in every NRC report from ${period}.</p>` : `<p>No day at 0% power in the NRC reports from ${period}.</p>`}
+    </section>` : ""}
     <section class="group" aria-labelledby="facts">
       <h2 id="facts">About the plant</h2>
       <dl class="facts">
@@ -264,7 +270,7 @@ export function renderPlantPage(plant, history) {
     parent: PARENT,
     crumb: plant.name,
     title: `${plant.name} Nuclear Plant Status Today and Outages | Nuclear Pulse`,
-    description: `${answer} NRC report for ${date}, with a year of daily power output and past outages.`,
+    description: `${answer} NRC report for ${date}${dates.length > 1 ? ", with daily power output and outages over the past year" : ""}.`,
     h1: `${esc(plant.name)} nuclear plant <em>status</em>`,
     body: {
       intro: `<p class="answer">${esc(answer)}</p>
@@ -295,7 +301,7 @@ export async function sendOutagesPage(req, res, slug = "") {
   const plant = slug ? plantBySlug(slug) : null;
   if (slug && !plant) return sendPage(req, res, { html: notFoundPage(), status: 404 });
 
-  const history = await fetchNrcFleetHistory();
+  const history = await fetchNrcFleetHistory() || historyFromStatus(await fetchNrcFleetStatus());
   const html = history && (plant ? renderPlantPage(plant, history) : renderOutagesPage(history));
   if (html) return sendPage(req, res, { html });
 

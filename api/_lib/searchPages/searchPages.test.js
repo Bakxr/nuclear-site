@@ -10,7 +10,8 @@ import { PAGE_META } from '../../../src/data/pageMeta.js';
 import { routePage } from '../../../scripts/build-route-pages.mjs';
 
 const fetchNrcFleetHistory = vi.fn();
-vi.mock('../nrcFleet.js', async (original) => ({ ...(await original()), fetchNrcFleetHistory: () => fetchNrcFleetHistory() }));
+const fetchNrcFleetStatus = vi.fn();
+vi.mock('../nrcFleet.js', async (original) => ({ ...(await original()), fetchNrcFleetHistory: () => fetchNrcFleetHistory(), fetchNrcFleetStatus: () => fetchNrcFleetStatus() }));
 const fetchBatchQuotes = vi.fn();
 vi.mock('../market.js', () => ({ fetchBatchQuotes: (t) => fetchBatchQuotes(t) }));
 const fetchPriceHistories = vi.fn();
@@ -101,11 +102,16 @@ describe('/reactor-outages', () => {
     const res = await get(news, { view: 'outages' });
     expect(res.statusCode).toBe(200);
     expect(res.headers['Content-Type']).toContain('text/html');
-    expect(res.body).toContain('2 of 4 US power reactors are offline: Palisades and Salem 1.');
+    expect(res.body).toContain('1 of 3 operating US reactors is offline: Salem 1.');
     expect(res.body).toContain('December 23, 2026');
     expect(res.body).toContain('came back online and is at 18%');
-    expect(res.body).toContain('Before December 20, 2026');
     expect(res.body).not.toMatch(/undefined|NaN|\[object/);
+  });
+
+  it('does not count a plant that has never restarted, until it runs', () => {
+    expect(renderPlantPage(plantBySlug('palisades'), history)).toContain('Palisades has not restarted and is at 0% power.');
+    const restarted = { ...history, units: { ...history.units, Palisades: [0, 0, 30, 0] } };
+    expect(renderOutagesPage(restarted)).toContain('2 of 4 operating US reactors are offline: Salem 1 and Palisades.');
   });
 
   it('counts 98% as normal running, not reduced power', () => {
@@ -127,8 +133,20 @@ describe('/reactor-outages', () => {
     expect(res.body).not.toContain('<script>x');
   });
 
+  it('falls back to the one-day report when the yearly file fails', async () => {
+    fetchNrcFleetHistory.mockResolvedValue(null);
+    fetchNrcFleetStatus.mockResolvedValue({ reportDate: '12/23/2026', units: [{ unit: 'Salem 1', power: 0 }, { unit: 'Salem 2', power: 100 }] });
+    for (const plant of ['', 'salem']) {
+      const { statusCode, body } = await get(news, { view: 'outages', plant });
+      expect(statusCode).toBe(200);
+      expect(body).toContain('Salem 1');
+      expect(body).not.toMatch(/Over 1 day|Before December|class="chart"|undefined|NaN/);
+    }
+  });
+
   it('says so, uncached, when the NRC data is unavailable', async () => {
     fetchNrcFleetHistory.mockResolvedValue(null);
+    fetchNrcFleetStatus.mockResolvedValue(null);
     const res = await get(news, { view: 'outages' });
     expect(res.statusCode).toBe(503);
     expect(res.headers['Cache-Control']).toBe('no-store');

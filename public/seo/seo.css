@@ -79,7 +79,7 @@ tbody tr:last-child td { border-bottom: 0; }
 td.num, th.num { text-align: right; font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
 td.tick { font: 500 14px/1.4 "JetBrains Mono", ui-monospace, monospace; color: var(--gold); white-space: nowrap; }
 td .desc { display: block; color: var(--muted); font-size: 13.5px; margin-top: 2px; }
-.up { color: var(--up); } .down { color: var(--down); } .warn { color: var(--warn); }
+.up { color: var(--up); } .down { color: var(--down); } .warn { color: var(--warn); } .faint { color: var(--faint); }
 .pill { display: inline-block; font: 700 10.5px/1 "Public Sans", sans-serif; letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 8px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; }
 .bar { position: relative; height: 6px; width: 120px; border-radius: 3px; background: var(--line); overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 10px; }
 .bar i { position: absolute; inset: 0 auto 0 0; background: var(--gold); border-radius: 3px; }
