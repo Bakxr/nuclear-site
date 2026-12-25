@@ -72,6 +72,12 @@ tests/              Vitest setup
 - **`api/market/quotes.js` imports from `src/data/constants.js` and `src/features/terminal/marketTopic.js`** — this couples serverless code to the Vite tree. If you touch those, do not introduce `import.meta.env` or anything else client-only into their dependency chain.
 - The `subscribers` table was created in the dashboard (no create migration); later migrations add RLS, attribution columns and `confirmed_at`. Shape: `email` (unique), `active`, `confirmed_at`, `created_at`, attribution columns. **Senders must filter `active = true AND confirmed_at IS NOT NULL`**; `active = false` is an opt-out and also suppresses the member daily brief.
 
+## Facts and figures (checked 2026-12-25)
+
+- `NUCLEAR_SHARE` is yearly (WNA/PRIS; bump `NUCLEAR_SHARE_YEAR` and `NUCLEAR_SHARE_CHECKED_AT` together) and also feeds the country profiles' key facts.
+- A curated plant `override` (`plantsCurated.js`) wins over PRIS; use it only where PRIS misleads.
+- Every energy-comparison metric cites one source. Leave a power source out rather than fill it from elsewhere.
+
 ## Terminal architecture (2026-09 rebuild)
 
 - `src/components/NuclearTerminal.jsx` → `features/terminal/shell/TerminalShell.jsx`. Shell = TopBar (desk tabs 1–5, ⌘K), TickerTape, KpiBand, desk grid, Inspector, StatusBar. Styles in `shell/terminal.css` (lazy with the terminal chunk); only the `--np-terminal-*` palette lives in `index.css`.
@@ -103,8 +109,6 @@ tests/              Vitest setup
 - 2026-05-13: Security pass — locked down `revalidate` token requirement, rewrote `request-otp` to drop user enumeration, replaced in-memory rate limiter with Supabase-backed limiter, tightened `/api/market/quotes`, fixed `news.js` error leak, switched unsubscribe HMAC to dedicated `UNSUBSCRIBE_SECRET`, added in-flight dedup for terminal snapshot.
 
 - 2026-10-27: Audit pass — alerts/watchlist inserts require an active membership at the RLS level and the alert cron skips lapsed members; security headers + CSP in `vercel.json` (no inline scripts on pages: the theme bootstrap is `public/theme-init.js`); newsletter double opt-in; news "why it matters" lines written by Claude (`api/_lib/newsTakes.js`, cached by URL) instead of canned text; feed health in the owner's morning email; `/api/news` CDN-cached; uranium SPUT row validated + daily change.
-
-- 2026-12-25: Facts pass — country shares, reactor types, energy comparisons, timeline, profiles, stocks and plant locations re-checked. `NUCLEAR_SHARE` is yearly (WNA/PRIS; bump `NUCLEAR_SHARE_YEAR` and `NUCLEAR_SHARE_CHECKED_AT` together) and also feeds the country profiles' key facts. A curated plant `override` wins over PRIS.
 
 ## Design system ("Broadsheet", 2026-10)
 
