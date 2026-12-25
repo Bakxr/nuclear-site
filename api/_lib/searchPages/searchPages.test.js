@@ -173,10 +173,12 @@ describe('/uranium-stocks', () => {
   });
 
   it('puts prices in the HTML and still lists every stock when feeds fail', async () => {
-    fetchBatchQuotes.mockResolvedValue({ CCJ: { price: 91.5, pct: 1.25 } });
+    fetchBatchQuotes.mockResolvedValue({ CCJ: { price: 91.5, pct: 1.25 }, UEC: { price: 6, pct: -0.01 } });
     fetchPriceHistories.mockRejectedValue(new Error('down'));
     const { body, headers } = await get(quotes, { view: 'stocks' });
     expect(body).toContain('$91.50');
+    expect(body).toContain('>0.0%<');
+    expect(body).not.toContain('−0.0%');
     STOCKS_BASE.forEach((s) => expect(body).toContain(`id="${s.ticker}"`));
     expect(body).not.toMatch(/undefined|NaN|\[object/);
     expect(headers['Cache-Control']).toContain('s-maxage=60');
