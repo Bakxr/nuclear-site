@@ -1171,8 +1171,8 @@ export const NUCLEAR_PLANTS = [
  {
   "name": "Ningde",
   "country": "China",
-  "lat": 27.16,
-  "lng": 120.26,
+  "lat": 27.04,
+  "lng": 120.29,
   "capacity": 4072,
   "status": "Operating",
   "reactors": 4,
@@ -1257,17 +1257,6 @@ export const NUCLEAR_PLANTS = [
   "prisKey": "china:fangjiashan"
  },
  {
-  "name": "Hongshiding",
-  "country": "China",
-  "lat": 40.5,
-  "lng": 121.47,
-  "capacity": 2220,
-  "status": "Operating",
-  "reactors": 2,
-  "type": "PWR",
-  "source": "curated"
- },
- {
   "name": "Hanul",
   "country": "South Korea",
   "lat": 37.09,
@@ -1320,9 +1309,9 @@ export const NUCLEAR_PLANTS = [
   "country": "Japan",
   "lat": 37.43,
   "lng": 138.6,
-  "capacity": 7965,
-  "status": "Idle",
-  "reactors": 7,
+  "capacity": 1315,
+  "status": "Operating",
+  "reactors": 1,
   "type": "BWR/ABWR",
   "source": "iaea",
   "prisKey": "japan:kashiwazakikariwa"
@@ -1550,8 +1539,8 @@ export const NUCLEAR_PLANTS = [
  {
   "name": "Kalinin",
   "country": "Russia",
-  "lat": 57.67,
-  "lng": 35.5,
+  "lat": 57.91,
+  "lng": 35.06,
   "capacity": 3800,
   "status": "Operating",
   "reactors": 4,
@@ -1700,7 +1689,7 @@ export const NUCLEAR_PLANTS = [
   "lat": 47.51,
   "lng": 34.58,
   "capacity": 5700,
-  "status": "Operating",
+  "status": "Idle",
   "reactors": 6,
   "type": "VVER",
   "source": "iaea",
@@ -1937,7 +1926,7 @@ export const NUCLEAR_PLANTS = [
  {
   "name": "Dukovany",
   "country": "Czech Rep.",
-  "lat": 51.09,
+  "lat": 49.09,
   "lng": 16.15,
   "capacity": 1916,
   "status": "Operating",
@@ -2054,7 +2043,7 @@ export const NUCLEAR_PLANTS = [
   "name": "Gösgen",
   "country": "Switzerland",
   "lat": 47.37,
-  "lng": 7.79,
+  "lng": 7.97,
   "capacity": 1010,
   "status": "Operating",
   "reactors": 1,
@@ -2129,20 +2118,20 @@ export const NUCLEAR_PLANTS = [
  {
   "name": "Xudabao",
   "country": "China",
-  "lat": 39.72,
-  "lng": 119.18,
+  "lat": 40.35,
+  "lng": 120.55,
   "capacity": 4400,
   "status": "Construction",
   "reactors": 4,
-  "type": "HPR1000",
+  "type": "CAP1000/VVER",
   "source": "iaea",
   "prisKey": "china:xudapu"
  },
  {
   "name": "Taipingling",
   "country": "China",
-  "lat": 30.39,
-  "lng": 113.87,
+  "lat": 22.69,
+  "lng": 114.98,
   "capacity": 1116,
   "status": "Operating",
   "reactors": 1,
@@ -2169,12 +2158,12 @@ export const NUCLEAR_PLANTS = [
  {
   "name": "Lianjiang",
   "country": "China",
-  "lat": 26.3,
-  "lng": 119.8,
+  "lat": 21.55,
+  "lng": 109.81,
   "capacity": 2448,
   "status": "Construction",
   "reactors": 2,
-  "type": "HPR1000",
+  "type": "CAP1000",
   "source": "iaea",
   "prisKey": "china:lianjiang"
  },
@@ -2191,29 +2180,7 @@ export const NUCLEAR_PLANTS = [
   "prisKey": "china:bailong"
  },
  {
-  "name": "Gorakhpur",
-  "country": "India",
-  "lat": 24.07,
-  "lng": 82.55,
-  "capacity": 1400,
-  "status": "Construction",
-  "reactors": 2,
-  "type": "PHWR",
-  "source": "curated"
- },
- {
-  "name": "Chutka",
-  "country": "India",
-  "lat": 22.24,
-  "lng": 78.27,
-  "capacity": 1400,
-  "status": "Construction",
-  "reactors": 2,
-  "type": "PHWR",
-  "source": "curated"
- },
- {
-  "name": "Shin-Hanul 3-4",
+  "name": "Shin-Hanul",
   "country": "South Korea",
   "lat": 37.1,
   "lng": 129.39,
@@ -2229,7 +2196,7 @@ export const NUCLEAR_PLANTS = [
   "prisKey": "southkorea:shinhanul"
  },
  {
-  "name": "Shimane 3",
+  "name": "Shimane",
   "country": "Japan",
   "lat": 35.54,
   "lng": 132.99,

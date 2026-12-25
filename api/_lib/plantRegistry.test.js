@@ -36,6 +36,13 @@ describe('plant registry', () => {
     expect(sanmen[0]).toMatchObject({ status: 'Operating', reactors: 2, capacity: 2314, underConstruction: { reactors: 1, capacity: 1163 }, type: 'AP1000', source: 'iaea' });
   });
 
+  it('lets a curated override win over the registry', () => {
+    const curated = [{ name: 'Sanmen', country: 'China', lat: 29.1, lng: 121.6, capacity: 2500, status: 'Idle', override: { status: 'Idle' }, reactors: 2, type: 'AP1000' }];
+    const sanmen = mergePlants(curated, groupStations(reactors), {}).plants.find((p) => p.name === 'Sanmen');
+    expect(sanmen.status).toBe('Idle');
+    expect(sanmen).not.toHaveProperty('override');
+  });
+
   it('lets one curated entry cover several PRIS stations', () => {
     const curated = [{ name: 'Qinshan', country: 'China', lat: 30.4, lng: 120.9, capacity: 0, status: 'Operating', reactors: 0, type: 'PWR/PHWR' }];
     const qinshan = mergePlants(curated, groupStations(reactors), {}).plants.find((p) => p.name === 'Qinshan');

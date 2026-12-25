@@ -1,389 +1,161 @@
 /**
- * Country profiles for all 18 countries in NUCLEAR_SHARE.
- * Data sourced from IAEA PRIS, World Nuclear Association, and national energy agencies.
- * Last updated: February 2026
+ * Country profiles, keyed by the names NUCLEAR_SHARE uses (constants.js).
+ * A country without a profile here simply has no "Country profile" button.
+ * Share and capacity are not repeated as key facts: getCountryProfile()
+ * (utils/countries.js) adds them from NUCLEAR_SHARE so the two can't disagree.
+ * "First reactor" is the year the country's first power reactor joined a grid.
+ *
+ * Sources: World Nuclear Association country profiles, the regulators and
+ * industry press. Every profile was checked on the date below.
  */
+export const COUNTRY_PROFILES_CHECKED_AT = "2026-12-25";
 
 export const COUNTRY_PROFILES = {
-  "USA": {
-    summary:
-      "The United States operates the world's largest fleet of nuclear reactors with 94 units " +
-      "across 54 plants, generating about 18.9% of national electricity and roughly 50% of the " +
-      "country's carbon-free power.",
-    policy:
-      "Bipartisan support for nuclear energy has strengthened significantly. The Inflation " +
-      "Reduction Act provides production tax credits for existing plants, and the ADVANCE Act " +
-      "of 2024 streamlined NRC licensing for advanced reactors.",
-    futurePlans:
-      "Multiple SMR and advanced reactor projects are underway, including NuScale VOYGR, " +
-      "X-energy Xe-100, and TerraPower Natrium. The DOE has set a target of 200 GW of nuclear " +
-      "capacity by 2050, more than doubling the current fleet.",
-    keyFacts: [
-      { label: "First Reactor", value: "1958 (Shippingport)" },
-      { label: "Grid Share", value: "18.9%" },
-      { label: "Total Capacity", value: "97.0 GW" },
-      { label: "Key Technology", value: "PWR / BWR" },
-    ],
+  USA: {
+    summary: "The United States runs the world's largest reactor fleet: 94 units in 28 states. They supply about 17% of the country's electricity and more than 40% of its low-carbon power.",
+    policy: "Support crosses party lines. Tax credits help keep existing plants open, the 2024 ADVANCE Act told the NRC to license faster, and executive orders in May 2025 set a goal of 400 GW by 2050, about four times today's capacity.",
+    futurePlans: "Closed plants are coming back: Palisades finished loading fuel in November 2026 and Crane (Three Mile Island 1) is due in 2027. In 2026 the NRC issued construction permits for TerraPower's Natrium in Wyoming, a BWRX-300 at Clinch River and X-energy's Xe-100 in Texas.",
+    firstReactor: "1957 (Shippingport)",
+    keyTechnology: "PWR / BWR",
   },
-
   France: {
-    summary:
-      "France has the world's highest nuclear electricity share at 67.3%, with 57 reactors " +
-      "generating the vast majority of the nation's power. The fleet is operated almost " +
-      "entirely by state-controlled EDF.",
-    policy:
-      "President Macron reversed decades of planned nuclear reduction with the Belfort speech " +
-      "in 2022, declaring nuclear essential to energy sovereignty and climate goals. France " +
-      "champions nuclear energy within the EU.",
-    futurePlans:
-      "France plans to build 6 to 14 new EPR2 reactors by 2050 and is extending the lifetime " +
-      "of existing reactors beyond 50 years. EDF is also developing the NUWARD SMR for " +
-      "domestic and export markets.",
-    keyFacts: [
-      { label: "First Reactor", value: "1962 (Chinon A1)" },
-      { label: "Grid Share", value: "67.3%" },
-      { label: "Total Capacity", value: "63.0 GW" },
-      { label: "Key Technology", value: "PWR (CP0/CPY/N4/EPR)" },
-    ],
+    summary: "France gets a larger share of its electricity from nuclear than any other country. State-owned EDF runs all 57 reactors, at 18 plants.",
+    policy: "President Macron reversed a planned reduction in 2022, calling nuclear essential to energy security and climate goals. France leads the pro-nuclear group inside the EU.",
+    futurePlans: "Six EPR2 reactors are planned, in pairs at Penly, Gravelines and Bugey. EDF's board approved the investment in December 2026, subject to EU clearance of state support, and eight more units have been chosen for a second phase.",
+    firstReactor: "1963 (Chinon A1)",
+    keyTechnology: "PWR",
   },
-
   China: {
-    summary:
-      "China has the world's fastest-growing nuclear program with 57 operating reactors and " +
-      "the largest construction pipeline globally. Nuclear provides about 4.9% of electricity, " +
-      "a share that is rising rapidly as new units connect to the grid each year.",
-    policy:
-      "Nuclear power is a strategic national priority under China's Five-Year Plans. The " +
-      "government approves 6-10 new reactor units per year and has developed indigenous " +
-      "reactor designs including the Hualong One (HPR1000).",
-    futurePlans:
-      "China aims for 150 GW of nuclear capacity by 2035, nearly tripling its current fleet. " +
-      "Advanced projects include the HTR-PM high-temperature gas reactor (operational), " +
-      "CFR-600 fast reactor, and multiple SMR designs under development.",
-    keyFacts: [
-      { label: "First Reactor", value: "1991 (Qinshan-1)" },
-      { label: "Grid Share", value: "4.9%" },
-      { label: "Total Capacity", value: "55.8 GW" },
-      { label: "Key Technology", value: "PWR (Hualong One / CPR-1000)" },
-    ],
+    summary: "China is building more reactors than any other country: 41 under construction on top of 66 in operation. Nuclear is still under 5% of its electricity because the grid itself is so large.",
+    policy: "The 2026–2030 Five-Year Plan targets 110 GW of nuclear capacity by 2030. China builds mostly its own designs, led by the Hualong One, and wants to export them.",
+    futurePlans: "The small modular Linglong One on Hainan is in final testing. Two CFR-600 fast reactors are being built at Xiapu, and larger versions of the HTR-PM gas-cooled reactor have started construction.",
+    firstReactor: "1991 (Qinshan 1)",
+    keyTechnology: "PWR (Hualong One / CPR-1000)",
   },
-
   Japan: {
-    summary:
-      "Japan was once the world's third-largest nuclear power producer, but the 2011 " +
-      "Fukushima Daiichi disaster led to the shutdown of all 54 reactors. As of 2024, " +
-      "12 reactors have restarted under stringent new safety standards set by the NRA.",
-    policy:
-      "The government's GX (Green Transformation) policy adopted in 2023 reversed the " +
-      "post-Fukushima phase-out stance, endorsing reactor restarts, lifetime extensions " +
-      "beyond 60 years, and development of next-generation reactors.",
-    futurePlans:
-      "Japan targets restarting additional reactors to restore nuclear to 20-22% of its " +
-      "energy mix by 2030. Utilities are pursuing restarts of roughly 15 more units, and " +
-      "next-generation fast reactor and high-temperature reactor development is underway.",
-    keyFacts: [
-      { label: "First Reactor", value: "1966 (Tokai-1)" },
-      { label: "Grid Share", value: "8.5%" },
-      { label: "Total Capacity", value: "10.0 GW (operable: ~33 GW)" },
-      { label: "Key Technology", value: "BWR / PWR" },
-    ],
+    summary: "Japan shut its whole fleet after the 2011 Fukushima Daiichi accident. Fifteen reactors have restarted under stricter safety rules, most recently Kashiwazaki-Kariwa 6 in 2026. Another 18 could still run but have not.",
+    policy: "The 2025 energy plan dropped the goal of relying on nuclear as little as possible and aims for about 20% of electricity from nuclear in 2040. Reactors can now run beyond 60 years by not counting time spent offline.",
+    futurePlans: "Seven more reactors are going through restart approval. Tomari 3 is cleared and expected around 2027, once its new seawall is finished, while Tokai 2 has slipped to the second half of fiscal 2028.",
+    firstReactor: "1965 (Tokai 1)",
+    keyTechnology: "BWR / PWR",
   },
-
   Russia: {
-    summary:
-      "Russia operates 36 reactors domestically and is the world's leading exporter of " +
-      "nuclear technology through the state corporation Rosatom. Nuclear provides about " +
-      "11.8% of Russia's electricity, concentrated in the European part of the country.",
-    policy:
-      "Nuclear energy is a cornerstone of Russian energy and industrial policy. Rosatom " +
-      "operates as a vertically integrated state corporation with full fuel cycle " +
-      "capabilities, from uranium mining and enrichment to spent fuel reprocessing.",
-    futurePlans:
-      "Russia is building multiple VVER-1200 units domestically and abroad in Egypt, " +
-      "Turkey, Bangladesh, and India. Advanced projects include the BREST-300 lead-cooled " +
-      "fast reactor and expansion of the floating nuclear power plant concept.",
-    keyFacts: [
-      { label: "First Reactor", value: "1954 (Obninsk, world's first)" },
-      { label: "Grid Share", value: "11.8%" },
-      { label: "Total Capacity", value: "27.7 GW" },
-      { label: "Key Technology", value: "VVER (PWR variant)" },
-    ],
+    summary: "Russia operates 34 reactors, most of them west of the Urals, and is the leading exporter of nuclear plants through the state company Rosatom.",
+    policy: "Rosatom covers the whole chain, from uranium mining and enrichment to building reactors and reprocessing spent fuel. The national energy strategy targets 25% nuclear electricity by 2045.",
+    futurePlans: "Kursk II-1, the first VVER-TOI, entered commercial operation in April 2026. A lead-cooled fast reactor, BREST-300, is being built at Seversk, and Rosatom is building about 20 reactors abroad, including in Egypt, Turkey, Bangladesh and India.",
+    firstReactor: "1954 (Obninsk, first on a grid)",
+    keyTechnology: "VVER (PWR variant)",
   },
-
   "S. Korea": {
-    summary:
-      "South Korea operates 26 reactors providing 29.0% of the country's electricity, " +
-      "making it one of the most nuclear-dependent nations. Korean reactors consistently " +
-      "rank among the most efficiently operated in the world.",
-    policy:
-      "The Yoon administration reversed the previous government's phase-out policy in " +
-      "2022, reinstating nuclear as a key pillar of energy security and designating it " +
-      "a national strategic technology for export growth.",
-    futurePlans:
-      "South Korea plans to increase nuclear's share to over 30% by 2030 and is actively " +
-      "exporting APR1400 reactors (Barakah, UAE). KHNP is pursuing new domestic builds " +
-      "and competing for international contracts in Poland and Czech Republic.",
-    keyFacts: [
-      { label: "First Reactor", value: "1978 (Kori-1)" },
-      { label: "Grid Share", value: "29.0%" },
-      { label: "Total Capacity", value: "26.0 GW" },
-      { label: "Key Technology", value: "PWR (APR1400 / OPR1000)" },
-    ],
+    summary: "South Korea operates 26 reactors, which supply close to a third of its electricity. It is also one of the few countries exporting complete plants.",
+    policy: "President Lee Jae-myung took office in 2025 more cautious about nuclear, but in January 2026 his government confirmed two new large reactors. The current plan targets 35.6% nuclear electricity by 2038.",
+    futurePlans: "Saeul 3 reached criticality in April 2026 and Saeul 4 is waiting for its licence. KHNP picked Yeongdeok as the candidate site for the two new large units, and signed a contract in 2025 to build two reactors at Dukovany in the Czech Republic.",
+    firstReactor: "1977 (Kori 1)",
+    keyTechnology: "PWR (APR1400 / OPR1000)",
   },
-
   Canada: {
-    summary:
-      "Canada operates 19 CANDU reactors across Ontario and New Brunswick, generating " +
-      "about 14.6% of national electricity. Ontario alone derives over 50% of its power " +
-      "from nuclear energy, making it one of the cleanest grids in North America.",
-    policy:
-      "Nuclear is supported at both federal and provincial levels. Canada has positioned " +
-      "itself as a leader in SMR deployment with a national SMR Action Plan, and maintains " +
-      "a strong regulatory framework through the CNSC.",
-    futurePlans:
-      "Ontario Power Generation is building Canada's first SMR, the GE-Hitachi BWRX-300, " +
-      "at the Darlington site. Bruce Power is pursuing a major refurbishment program to " +
-      "extend its fleet to 2064, and New Brunswick is developing the ARC-100 SMR.",
-    keyFacts: [
-      { label: "First Reactor", value: "1962 (NPD, Rolphton)" },
-      { label: "Grid Share", value: "14.6%" },
-      { label: "Total Capacity", value: "13.6 GW" },
-      { label: "Key Technology", value: "PHWR (CANDU)" },
-    ],
+    summary: "Canada has 17 operable CANDU reactors, 16 in Ontario and one in New Brunswick. Nuclear supplies about half of Ontario's electricity.",
+    policy: "A national Nuclear Energy Strategy published in June 2026 aims for up to ten new large reactors and a microreactor demonstration by 2035.",
+    futurePlans: "The first BWRX-300 is under construction at Darlington, though it will miss its October 2030 target. Four Pickering units are offline for refurbishment, Bruce Power is part-way through renewing its fleet, and a new 4,800 MW station, Bruce C, is in federal review.",
+    firstReactor: "1962 (NPD, Rolphton)",
+    keyTechnology: "PHWR (CANDU)",
   },
-
   Ukraine: {
-    summary:
-      "Ukraine operates 15 reactors at four sites, with nuclear providing 55.0% of the " +
-      "country's electricity. This makes it the second-most nuclear-dependent country in " +
-      "Europe after France. The fleet is crucial for national energy independence.",
-    policy:
-      "Despite the ongoing conflict and the Russian occupation of the Zaporizhzhia NPP " +
-      "(Europe's largest nuclear plant), Ukraine remains firmly committed to nuclear power " +
-      "and has diversified its fuel supply away from Russia to Westinghouse.",
-    futurePlans:
-      "Ukraine signed agreements for 9 new AP1000 reactors from Westinghouse to be built " +
-      "at Khmelnytskyi and other sites. The country also plans to deploy Holtec SMR-160 " +
-      "small modular reactors as part of post-war energy reconstruction.",
-    keyFacts: [
-      { label: "First Reactor", value: "1977 (Chernobyl-1)" },
-      { label: "Grid Share", value: "55.0%" },
-      { label: "Total Capacity", value: "13.1 GW" },
-      { label: "Key Technology", value: "VVER-1000 / VVER-440" },
-    ],
+    summary: "Ukraine has 15 reactors, but the six at Zaporizhzhia have been under Russian occupation since March 2022 and have generated nothing since that September. The other nine supply about half of the country's electricity.",
+    policy: "Nuclear is central to Ukraine's energy independence. It has replaced Russian fuel with fuel from Westinghouse.",
+    futurePlans: "Agreements cover nine Westinghouse AP1000 reactors and up to 20 Holtec small modular reactors. The war has stalled progress on the first AP1000s at Khmelnytskyi.",
+    firstReactor: "1977 (Chernobyl 1)",
+    keyTechnology: "VVER-1000 / VVER-440",
   },
-
-  "UK": {
-    summary:
-      "The UK operates 9 reactors providing about 13.0% of national electricity. The " +
-      "country was a nuclear pioneer, opening the world's first commercial nuclear power " +
-      "station at Calder Hall in 1956.",
-    policy:
-      "The UK government designated nuclear as critical to achieving net-zero by 2050 " +
-      "and established Great British Nuclear (GBN) in 2023 to accelerate new construction. " +
-      "The Nuclear Energy (Financing) Act enables the Regulated Asset Base funding model.",
-    futurePlans:
-      "Hinkley Point C (3.2 GW EPR) is under construction with completion expected around " +
-      "2030. Sizewell C (EPR) received government approval. The UK selected multiple SMR " +
-      "designs through GBN, including Rolls-Royce SMR and GE-Hitachi BWRX-300.",
-    keyFacts: [
-      { label: "First Reactor", value: "1956 (Calder Hall)" },
-      { label: "Grid Share", value: "13.0%" },
-      { label: "Total Capacity", value: "5.9 GW" },
-      { label: "Key Technology", value: "AGR / PWR / EPR (new)" },
-    ],
+  UK: {
+    summary: "The UK operates nine reactors. All but one are ageing gas-cooled units, now due to close in March 2030, which leaves Sizewell B. Calder Hall, opened in 1956, was the first full-scale nuclear power station.",
+    policy: "The government is funding new plants directly. Great British Energy – Nuclear leads the small modular reactor programme, and Sizewell C uses a model that lets investors earn a return during construction.",
+    futurePlans: "Hinkley Point C is due from 2030 at the earliest. Sizewell C won its final investment decision in July 2025, with full operation expected by 2039. Rolls-Royce SMR signed a contract in April 2026 for three units at Wylfa in Wales.",
+    firstReactor: "1956 (Calder Hall)",
+    keyTechnology: "AGR / PWR",
   },
-
   Spain: {
-    summary:
-      "Spain operates 7 reactors at 5 sites, generating about 20.3% of the country's " +
-      "electricity. The nuclear fleet provides reliable baseload power and is the nation's " +
-      "largest single source of low-carbon electricity.",
-    policy:
-      "Spain's current government has adopted a nuclear phase-out policy, planning to " +
-      "close all reactors between 2027 and 2035. However, debate continues as nuclear " +
-      "remains the cheapest and most reliable low-carbon source on the Spanish grid.",
-    futurePlans:
-      "No new reactor construction is planned under current policy. Operators are seeking " +
-      "license extensions to delay closures. The scheduled shutdown of Almaraz (2027) and " +
-      "Cofrentes (2030) will be closely watched as tests of the phase-out commitment.",
-    keyFacts: [
-      { label: "First Reactor", value: "1968 (Jose Cabrera)" },
-      { label: "Grid Share", value: "20.3%" },
-      { label: "Total Capacity", value: "7.1 GW" },
-      { label: "Key Technology", value: "PWR / BWR" },
-    ],
+    summary: "Spain operates seven reactors at five sites, supplying a little under a fifth of its electricity.",
+    policy: "Government policy is to close every reactor by 2035. Parliament and the industry have pushed to rethink that, but the end date has not moved.",
+    futurePlans: "Almaraz, the first plant due to close, was given an extension in August 2026 and can now run until June 2030. No new reactors are planned.",
+    firstReactor: "1968 (José Cabrera)",
+    keyTechnology: "PWR / BWR",
   },
-
   Sweden: {
-    summary:
-      "Sweden operates 6 reactors at 3 sites, generating about 29.5% of the country's " +
-      "electricity. Together with hydropower, nuclear makes Sweden's electricity grid one " +
-      "of the cleanest in the world with minimal fossil fuel dependence.",
-    policy:
-      "The center-right government elected in 2022 reversed decades of nuclear skepticism, " +
-      "removing the legal cap on reactor numbers and setting a target for the equivalent " +
-      "of at least 2 new large reactors by 2035.",
-    futurePlans:
-      "Vattenfall and other utilities are evaluating new large reactors and SMRs. The " +
-      "government has tasked regulators with preparing for new build licensing. Existing " +
-      "reactors at Forsmark and Ringhals are approved for extended operation to 60+ years.",
-    keyFacts: [
-      { label: "First Reactor", value: "1972 (Oskarshamn-1)" },
-      { label: "Grid Share", value: "29.5%" },
-      { label: "Total Capacity", value: "6.9 GW" },
-      { label: "Key Technology", value: "BWR / PWR" },
-    ],
+    summary: "Sweden operates six reactors at three sites. With hydropower, they give it one of the cleanest grids in the world.",
+    policy: "Parliament has scrapped the ten-reactor limit and the rule confining new reactors to existing sites. A state aid scheme for new plants took effect in August 2025.",
+    futurePlans: "The 2023 roadmap aims for two large reactors' worth of new capacity by 2035 and the equivalent of ten by 2045. In June 2026 a Vattenfall subsidiary picked Rolls-Royce SMR to build three units next to Ringhals, with first power in the mid-2030s.",
+    firstReactor: "1964 (Ågesta)",
+    keyTechnology: "BWR / PWR",
   },
-
   Belgium: {
-    summary:
-      "Belgium operates 5 reactors at 2 sites (Doel and Tihange), generating about " +
-      "41.1% of the country's electricity. Nuclear is the single largest source of " +
-      "electricity generation in Belgium by a significant margin.",
-    policy:
-      "After years of planned phase-out, Belgium reversed course in 2022, extending " +
-      "the operational life of Doel 4 and Tihange 3 by 10 years to 2035 due to energy " +
-      "security concerns following the European energy crisis.",
-    futurePlans:
-      "Engie-Electrabel and the Belgian government signed a framework agreement for " +
-      "the 10-year extension of 2 GW of nuclear capacity. Beyond 2035, Belgium's " +
-      "nuclear future remains uncertain, though interest in SMRs is growing.",
-    keyFacts: [
-      { label: "First Reactor", value: "1962 (BR3, Mol)" },
-      { label: "Grid Share", value: "41.1%" },
-      { label: "Total Capacity", value: "3.9 GW" },
-      { label: "Key Technology", value: "PWR" },
-    ],
+    summary: "Belgium is down to two reactors, Doel 4 and Tihange 3, after closing three in 2025. In that year nuclear still supplied about a third of its electricity.",
+    policy: "Parliament repealed the 2003 phase-out law in May 2025. The government now wants to keep its existing capacity and add about 4 GW more.",
+    futurePlans: "Both reactors have been extended to 2035, and the government wants to go to 2045. Talks on the state taking over Engie's nuclear business were paused in December 2026 when the governing coalition collapsed.",
+    firstReactor: "1962 (BR3, Mol)",
+    keyTechnology: "PWR",
   },
-
   "Czech Rep.": {
-    summary:
-      "The Czech Republic operates 6 VVER reactors at two sites, Dukovany and Temelin, " +
-      "providing about 36.7% of national electricity. Nuclear is the backbone of Czech " +
-      "baseload power generation and energy independence.",
-    policy:
-      "Nuclear energy enjoys strong bipartisan political support. The Czech government " +
-      "views nuclear expansion as essential for energy security, coal replacement, and " +
-      "reducing dependence on imported Russian natural gas.",
-    futurePlans:
-      "The Czech Republic selected South Korea's KHNP to build at least 2 new large " +
-      "units at Dukovany, with an option for 2 more at Temelin. The first new unit is " +
-      "targeted for commercial operation in the early 2030s.",
-    keyFacts: [
-      { label: "First Reactor", value: "1985 (Dukovany-1)" },
-      { label: "Grid Share", value: "36.7%" },
-      { label: "Total Capacity", value: "4.2 GW" },
-      { label: "Key Technology", value: "VVER-440 / VVER-1000" },
-    ],
+    summary: "The Czech Republic operates six reactors at two sites, Dukovany and Temelín, supplying about 42% of its electricity.",
+    policy: "Nuclear has support across the main parties as the replacement for coal. Government policy targets 68% nuclear electricity by 2040.",
+    futurePlans: "South Korea's KHNP signed a contract in June 2025 for two new reactors at Dukovany. The first is due in 2036, and the EU approved the state funding in December 2026. A Rolls-Royce SMR is planned at Temelín in the second half of the 2030s.",
+    firstReactor: "1985 (Dukovany 1)",
+    keyTechnology: "VVER-440 / VVER-1000",
   },
-
+  Slovakia: {
+    summary: "Slovakia operates six reactors at Bohunice and Mochovce. The newest, Mochovce 4, joined the grid in October 2026. Only France relies on nuclear for a larger share of its electricity.",
+    policy: "Government support is strong. A January 2026 agreement with the United States covers a new state-owned reactor.",
+    futurePlans: "The next unit, a Westinghouse AP1000 at Bohunice, is in preparatory studies with a target date of 2040.",
+    firstReactor: "1972 (Bohunice A1)",
+    keyTechnology: "VVER-440",
+  },
+  Hungary: {
+    summary: "Hungary's four reactors, all at Paks, produce about 40% of its electricity.",
+    policy: "The government elected in 2026 is reviewing the Russian-built Paks II project. Hungary has also signed a nuclear cooperation agreement with the United States and will buy fuel from Framatome and Westinghouse.",
+    futurePlans: "First concrete for Paks II-1 was poured in February 2026, and work has continued during the review. The existing units are licensed into the 2030s, and their owner wants to run them for 70 years.",
+    firstReactor: "1982 (Paks 1)",
+    keyTechnology: "VVER-440",
+  },
   Switzerland: {
-    summary:
-      "Switzerland operates 4 reactors at 4 sites, providing about 36.4% of the " +
-      "country's electricity. Combined with abundant hydropower, this gives Switzerland " +
-      "one of the lowest-carbon electricity grids in the world.",
-    policy:
-      "A 2017 referendum banned new nuclear construction, but existing plants are " +
-      "allowed to operate as long as they are deemed safe by ENSI, the Swiss nuclear " +
-      "safety regulator. There is no fixed shutdown date for current reactors.",
-    futurePlans:
-      "Beznau-1 (commissioned 1969) is the world's oldest operating power reactor. " +
-      "Swiss utilities plan to operate existing reactors as long as safely possible. " +
-      "Political debate on lifting the new-build ban has re-emerged amid energy " +
-      "security concerns across Europe.",
-    keyFacts: [
-      { label: "First Reactor", value: "1969 (Beznau-1)" },
-      { label: "Grid Share", value: "36.4%" },
-      { label: "Total Capacity", value: "3.0 GW" },
-      { label: "Key Technology", value: "PWR / BWR" },
-    ],
+    summary: "Switzerland operates four reactors at three sites. With hydropower, they give it one of the lowest-carbon grids in the world.",
+    policy: "A 2017 vote banned new reactors. Parliament voted in June 2026 to lift the ban, but opponents have collected enough signatures to seek a referendum on it.",
+    futurePlans: "Beznau 1, running since 1969, is one of the world's oldest working power reactors. Its owner plans to close it in 2033 and Beznau 2 in 2032. The other two plants have no fixed closing date.",
+    firstReactor: "1969 (Beznau 1)",
+    keyTechnology: "PWR / BWR",
   },
-
   Finland: {
-    summary:
-      "Finland operates 5 reactors providing about 39.1% of national electricity. " +
-      "The completion of Olkiluoto 3 in 2023, Europe's largest reactor at 1.6 GW, " +
-      "significantly boosted Finland's nuclear share and reduced import dependence.",
-    policy:
-      "Finland is strongly pro-nuclear, with broad political and public support. " +
-      "Nuclear is classified as sustainable in Finnish energy policy and is seen as " +
-      "essential for energy independence and meeting climate targets.",
-    futurePlans:
-      "Finland granted a construction license for Hanhikivi-1 (Rosatom) but terminated " +
-      "the project in 2022 following the Russian invasion of Ukraine. New SMR and large " +
-      "reactor proposals are under evaluation, including interest in Rolls-Royce SMR " +
-      "and other Western designs.",
-    keyFacts: [
-      { label: "First Reactor", value: "1977 (Loviisa-1)" },
-      { label: "Grid Share", value: "39.1%" },
-      { label: "Total Capacity", value: "4.6 GW" },
-      { label: "Key Technology", value: "BWR / VVER / EPR" },
-    ],
+    summary: "Finland operates five reactors at two sites, supplying about 40% of its electricity. Olkiluoto 3, at 1.6 GW, is one of Europe's largest.",
+    policy: "Nuclear has broad political and public support. In October 2026 Finland became the first country to license a permanent repository for spent fuel, at Onkalo.",
+    futurePlans: "A small reactor pilot for district heating is being built in Helsinki. Fortum is studying new reactors but has not decided to invest. The Russian-backed Hanhikivi 1 project was cancelled in 2022, before it received a construction licence.",
+    firstReactor: "1977 (Loviisa 1)",
+    keyTechnology: "BWR / VVER / EPR",
   },
-
   India: {
-    summary:
-      "India operates 23 reactors generating about 3.1% of national electricity. India " +
-      "has developed a unique indigenous three-stage nuclear program designed to " +
-      "eventually utilize its vast thorium reserves for long-term energy security.",
-    policy:
-      "Nuclear energy is a strategic priority under India's Department of Atomic Energy. " +
-      "India operates outside the NPT but gained access to international nuclear " +
-      "commerce through the landmark 2008 India-US Civil Nuclear Agreement and NSG waiver.",
-    futurePlans:
-      "India has 8 reactors under construction including indigenous 700 MW PHWRs and " +
-      "Russian VVER-1000 units at Kudankulam. The government targets 22.5 GW of nuclear " +
-      "capacity by 2031 and is developing the AHWR thorium reactor as part of the " +
-      "three-stage program.",
-    keyFacts: [
-      { label: "First Reactor", value: "1969 (Tarapur-1)" },
-      { label: "Grid Share", value: "3.1%" },
-      { label: "Total Capacity", value: "7.5 GW" },
-      { label: "Key Technology", value: "PHWR / VVER / BWR" },
-    ],
+    summary: "India operates 24 reactors, which supply under 3% of its electricity. Its long-term plan is to use the country's large thorium reserves.",
+    policy: "The government wants at least 100 GW of nuclear capacity by 2047. The SHANTI Act, passed in December 2025, lets private companies build, own and operate plants for the first time.",
+    futurePlans: "Eight reactors are under construction, including Russian units at Kudankulam. India's prototype fast breeder reactor reached criticality in April 2026, and Rajasthan 8 followed late in the year.",
+    firstReactor: "1969 (Tarapur 1)",
+    keyTechnology: "PHWR / VVER / BWR",
   },
-
   Pakistan: {
-    summary:
-      "Pakistan operates 6 reactors providing about 8.6% of national electricity. The " +
-      "program relies heavily on Chinese-supplied reactors, with the Karachi (KANUPP) " +
-      "and Chashma complexes forming the backbone of the civilian nuclear fleet.",
-    policy:
-      "Nuclear energy is managed by the Pakistan Atomic Energy Commission (PAEC). As a " +
-      "non-NPT state, Pakistan's civil nuclear cooperation is largely limited to China " +
-      "under bilateral agreements outside the NSG framework.",
-    futurePlans:
-      "Pakistan plans to expand nuclear capacity to 8.8 GW by 2030 with additional " +
-      "Chinese Hualong One (HPR-1000) units. Chashma-5 and potential new coastal sites " +
-      "are under consideration for future reactor construction.",
-    keyFacts: [
-      { label: "First Reactor", value: "1972 (KANUPP-1)" },
-      { label: "Grid Share", value: "8.6%" },
-      { label: "Total Capacity", value: "3.6 GW" },
-      { label: "Key Technology", value: "PWR (Hualong One / CNP-300)" },
-    ],
+    summary: "Pakistan operates six reactors, all supplied by China: four at Chashma and two larger ones at Karachi.",
+    policy: "The Pakistan Atomic Energy Commission runs the programme. Pakistan is outside the Non-Proliferation Treaty, so China is its only reactor supplier.",
+    futurePlans: "Chashma 5, a Hualong One, has been under construction since December 2024 and is expected around 2030.",
+    firstReactor: "1971 (KANUPP 1)",
+    keyTechnology: "PWR (Hualong One / CNP-300)",
   },
-
   Argentina: {
-    summary:
-      "Argentina operates 3 reactors generating about 4.5% of national electricity. It " +
-      "is the only country in Latin America with an indigenous nuclear technology " +
-      "capability and has developed the CAREM small modular reactor domestically.",
-    policy:
-      "Nuclear energy is supported as a strategic technology for energy independence and " +
-      "scientific development. Argentina's National Atomic Energy Commission (CNEA) " +
-      "oversees the civil nuclear program including fuel cycle activities.",
-    futurePlans:
-      "Argentina is constructing CAREM-25, a domestically designed 32 MW small modular " +
-      "reactor that will be the country's first SMR. A fourth large reactor (Atucha III, " +
-      "a Chinese Hualong One) has been discussed but faces financing challenges due to " +
-      "economic constraints.",
-    keyFacts: [
-      { label: "First Reactor", value: "1974 (Atucha-1)" },
-      { label: "Grid Share", value: "4.5%" },
-      { label: "Total Capacity", value: "1.6 GW" },
-      { label: "Key Technology", value: "PHWR / PWR" },
-    ],
+    summary: "Argentina has three reactors, though Atucha 1 has been offline for refurbishment since September 2024 and is due back in the second half of 2027.",
+    policy: "The government is seeking private money for nuclear. A plan approved in 2025 would sell up to 49% of the state operator, NA-SA.",
+    futurePlans: "Work on the small CAREM-25 reactor stopped in 2024. Attention has moved to the ACR-300, another small modular design, and NA-SA opened a tender for a first unit at Atucha in December 2026.",
+    firstReactor: "1974 (Atucha 1)",
+    keyTechnology: "PHWR",
+  },
+  Brazil: {
+    summary: "Brazil has two reactors, Angra 1 and 2, on the coast west of Rio de Janeiro. Hydropower supplies about half of its electricity, so nuclear's share is small.",
+    policy: "Brazil endorsed the pledge to triple global nuclear capacity in March 2026. Its long-term energy plan sees room for up to 14 GW of nuclear.",
+    futurePlans: "Angra 3 is part-built, and the government has still not decided whether to finish it. Angra 1 is cleared to run until 2044.",
+    firstReactor: "1982 (Angra 1)",
+    keyTechnology: "PWR",
   },
 };

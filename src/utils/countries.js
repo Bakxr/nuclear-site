@@ -1,6 +1,6 @@
 import { COUNTRY_PROFILES } from "../data/countryProfiles.js";
 import { NUCLEAR_PLANTS } from "../data/plants.js";
-import { NUCLEAR_SHARE } from "../data/constants.js";
+import { NUCLEAR_SHARE, NUCLEAR_SHARE_YEAR } from "../data/constants.js";
 
 const COUNTRY_ALIASES = {
   "s. korea": "South Korea",
@@ -32,13 +32,22 @@ export function getCountryShare(country) {
   return NUCLEAR_SHARE.find((entry) => isSameCountry(entry.country, country)) || null;
 }
 
+// The written profile plus its four key facts. Share and capacity come from
+// NUCLEAR_SHARE, so the profile always matches the country table.
 export function getCountryProfile(country) {
-  const normalized = normalizeCountryName(country);
-  if (COUNTRY_PROFILES[normalized]) return COUNTRY_PROFILES[normalized];
+  const profile = Object.entries(COUNTRY_PROFILES).find(([key]) => isSameCountry(key, country))?.[1];
+  const share = getCountryShare(country);
+  if (!profile || !share) return null;
 
-  return (
-    Object.entries(COUNTRY_PROFILES).find(([key]) => isSameCountry(key, normalized))?.[1] || null
-  );
+  return {
+    ...profile,
+    keyFacts: [
+      { label: "First Reactor", value: profile.firstReactor },
+      { label: `Grid Share, ${NUCLEAR_SHARE_YEAR}`, value: `${share.nuclear}%` },
+      { label: "Total Capacity", value: share.capacity },
+      { label: "Key Technology", value: profile.keyTechnology },
+    ],
+  };
 }
 
 export function getPlantsForCountry(country, plants = NUCLEAR_PLANTS) {

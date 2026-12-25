@@ -72,6 +72,12 @@ tests/              Vitest setup
 - **`api/market/quotes.js` imports from `src/data/constants.js` and `src/features/terminal/marketTopic.js`** — this couples serverless code to the Vite tree. If you touch those, do not introduce `import.meta.env` or anything else client-only into their dependency chain.
 - The `subscribers` table was created in the dashboard (no create migration); later migrations add RLS, attribution columns and `confirmed_at`. Shape: `email` (unique), `active`, `confirmed_at`, `created_at`, attribution columns. **Senders must filter `active = true AND confirmed_at IS NOT NULL`**; `active = false` is an opt-out and also suppresses the member daily brief.
 
+## Facts and figures (checked 2026-12-25)
+
+- `NUCLEAR_SHARE` is yearly (WNA/PRIS; bump `NUCLEAR_SHARE_YEAR` and `NUCLEAR_SHARE_CHECKED_AT` together) and also feeds the country profiles' key facts.
+- A curated plant `override` (`plantsCurated.js`) wins over PRIS; use it only where PRIS misleads.
+- Every energy-comparison metric cites one source. Leave a power source out rather than fill it from elsewhere.
+
 ## Terminal architecture (2026-09 rebuild)
 
 - `src/components/NuclearTerminal.jsx` → `features/terminal/shell/TerminalShell.jsx`. Shell = TopBar (desk tabs 1–5, ⌘K), TickerTape, KpiBand, desk grid, Inspector, StatusBar. Styles in `shell/terminal.css` (lazy with the terminal chunk); only the `--np-terminal-*` palette lives in `index.css`.

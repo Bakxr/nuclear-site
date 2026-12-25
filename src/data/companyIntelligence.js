@@ -34,7 +34,7 @@ export const TERMINAL_COMPANY_INTELLIGENCE = {
   SMR: {
     companyId: "company:nuscale-power-corp",
     focus: "Advanced Reactors",
-    countries: ["USA", "Romania", "Poland"],
+    countries: ["USA"],
     relatedProjectNames: ["NuScale VOYGR"],
     access: "terminal",
   },
@@ -48,14 +48,14 @@ export const TERMINAL_COMPANY_INTELLIGENCE = {
     companyId: "company:constellation-energy",
     focus: "Utilities",
     countries: ["USA"],
-    relatedPlantNames: ["Nine Mile Point", "Calvert Cliffs", "Ginna", "Peach Bottom", "Limerick", "Salem", "Hope Creek"],
+    relatedPlantNames: ["Braidwood", "Byron", "Calvert Cliffs", "Clinton", "Dresden", "FitzPatrick", "Ginna", "LaSalle", "Limerick", "Nine Mile Point", "Peach Bottom", "Quad Cities", "Salem", "South Texas", "Three Mile Island"],
     access: "terminal",
   },
   VST: {
     companyId: "company:vistra-corp",
     focus: "Utilities",
     countries: ["USA"],
-    relatedPlantNames: ["Comanche Peak"],
+    relatedPlantNames: ["Comanche Peak", "Beaver Valley", "Davis-Besse", "Perry"],
     access: "terminal",
   },
   UUUU: {
