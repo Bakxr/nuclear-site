@@ -21,7 +21,7 @@ const pctText = (v) => {
   return `${size === "0.0" ? "" : v > 0 ? "+" : "−"}${size}%`;
 };
 const pctCell = (v, label) => (Number.isFinite(v)
-  ? `<td class="num ${v >= 0 ? "up" : "down"}" data-label="${label}" data-sort="${v}">${pctText(v)}</td>`
+  ? `<td class="num ${Math.abs(v) < 0.05 ? "" : v > 0 ? "up" : "down"}" data-label="${label}" data-sort="${v}">${pctText(v)}</td>`
   : `<td class="num" data-label="${label}">—</td>`);
 
 /** The last close on or before `days` ago, if the history goes back that far. */
