@@ -135,7 +135,8 @@ describe('/reactor-outages', () => {
 
   it('falls back to the one-day report when the yearly file fails', async () => {
     fetchNrcFleetHistory.mockResolvedValue(null);
-    fetchNrcFleetStatus.mockResolvedValue({ reportDate: '12/23/2026', units: [{ unit: 'Salem 1', power: 0 }, { unit: 'Salem 2', power: 100 }] });
+    fetchNrcFleetStatus.mockResolvedValue({ reportDate: '12/23/2026', units: [{ unit: 'Salem 1', power: 0 }, { unit: 'Salem 2', power: 100 }], awaitingRestart: ['Palisades'] });
+    expect((await get(news, { view: 'outages', plant: 'palisades' })).body).toContain('has not restarted');
     for (const plant of ['', 'salem']) {
       const { statusCode, body } = await get(news, { view: 'outages', plant });
       expect(statusCode).toBe(200);

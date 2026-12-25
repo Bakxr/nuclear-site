@@ -132,7 +132,9 @@ let historyInFlight = null;
 export function historyFromStatus(status) {
   const date = toIsoDate(status?.reportDate);
   if (!date || !status.units?.length) return null;
-  return { dates: [date], units: Object.fromEntries(status.units.map((u) => [u.unit, [u.power]])) };
+  // Units awaiting restart may be listed apart from the operating fleet.
+  const waiting = (status.awaitingRestart || []).map((u) => ({ unit: u.unit ?? u, power: 0 }));
+  return { dates: [date], units: Object.fromEntries([...status.units, ...waiting].map((u) => [u.unit, [u.power]])) };
 }
 
 /** Up to a year of daily readings for every US unit. Null when unavailable. */
