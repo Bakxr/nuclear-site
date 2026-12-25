@@ -7,7 +7,7 @@
 // fold, plus an unsubscribe link.
 
 import { buildUnsubscribeHeaders, createConfirmToken, createUnsubscribeToken } from "./unsubscribe.js";
-import { xLength } from "./socialDrafts.js";
+import { personName, xLength } from "./socialDrafts.js";
 
 const SITE_URL = process.env.SITE_URL?.trim() || "https://thenuclearpulse.com";
 
@@ -126,7 +126,7 @@ function uraniumBlock(uranium) {
   const up = (pct ?? 0) >= 0;
   return `<div style="display:flex;justify-content:space-between;align-items:center;">
     <div>
-      <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#1c44c9;font-weight:700;margin-bottom:4px;">Uranium spot</div>
+      <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#1c44c9;font-weight:700;margin-bottom:4px;">Per pound</div>
       <div style="font-size:12px;color:#4a453b;">${escapeHtml(uranium.source || "Spot proxy")}</div>
     </div>
     <div style="text-align:right;">
@@ -213,35 +213,50 @@ export function buildDailyEmail({ user, email, movers = [], filings = [], operat
 
 // ---------------- WEEKLY ----------------
 
-export function buildWeeklyEmail({ email, headlines = [], movers = [], uranium = null }) {
-  const summaryParts = [];
-  const uraniumPct = uranium?.pct ?? uranium?.changePct ?? null;
-  if (uranium && Number.isFinite(uraniumPct)) summaryParts.push(`Uranium ${formatPercent(uraniumPct)}`);
-  if (movers[0]) summaryParts.push(`${movers[0].ticker} leads`);
-  const weekSummary = summaryParts.join(" · ") || "Weekly recap";
-  const subject = `Weekly atomic briefing — ${weekSummary}`;
+function insiderLine(trade) {
+  const day = new Date(`${trade.date}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const value = trade.totalValue ? ` for $${Math.round(trade.totalValue).toLocaleString("en-US")}` : "";
+  return {
+    title: `${personName(trade.filer)} bought ${Number(trade.shares).toLocaleString("en-US")} ${trade.ticker} shares${value}`,
+    meta: [trade.title, day].filter(Boolean).join(", "),
+    url: trade.url || null,
+  };
+}
 
+export function buildWeeklyEmail({ email, headlines = [], movers = [], uranium = null, insiderBuys = [] }) {
+  const price = uranium?.price ?? uranium?.value ?? uranium?.pricePerLb ?? null;
+  const summaryParts = [];
+  if (Number.isFinite(price)) summaryParts.push(`uranium ${formatPrice(price)}`);
+  if (movers[0]) summaryParts.push(`${movers[0].ticker} ${formatPercent(movers[0].pct)}`);
+  const subject = `The week in nuclear${summaryParts.length ? `: ${summaryParts.join(", ")}` : ""}`;
+
+  const stories = headlines.slice(0, 5).map((h) => ({
+    title: h.title,
+    meta: [h.source || h.sourceName, ...(h.related || []).map((r) => r.source)].filter((name, i, all) => name && all.indexOf(name) === i).join(", "),
+    url: h.url,
+  }));
+  const buys = insiderBuys.slice(0, 3).map(insiderLine);
+
+  // A section with nothing in it is left out rather than sent empty.
   const bodyHtml = [
-    moduleBlock("This week's signals", bulletList(headlines.slice(0, 5).map((h) => ({
-      title: h.title,
-      meta: [h.source, h.tag].filter(Boolean).join(" · "),
-      url: h.url,
-    })))),
-    uranium ? moduleBlock("Uranium spot", uraniumBlock(uranium)) : "",
-    moduleBlock("Top movers this week", moversTable(movers.slice(0, 3))),
+    stories.length ? moduleBlock("The main stories", bulletList(stories)) : "",
+    uranium ? moduleBlock("Uranium price", uraniumBlock(uranium)) : "",
+    movers.length ? moduleBlock("Biggest stock moves, past week", moversTable(movers.slice(0, 3))) : "",
+    buys.length ? moduleBlock("What insiders bought", bulletList(buys)) : "",
   ].join("");
 
   const html = shell({
     title: subject,
     bodyHtml,
     unsubEmail: email,
-    footerNote: "Sunday recap — Nuclear Pulse newsletter.",
+    footerNote: "The Nuclear Pulse Sunday briefing.",
   });
 
   const text = plainTextFromSections([
-    { label: "Headlines", items: headlines.slice(0, 5).map((h) => ({ title: h.title, url: h.url })) },
-    { label: "Movers", items: movers.slice(0, 3).map((m) => ({ title: `${m.ticker} ${formatPrice(m.price)} ${formatPercent(m.pct)}` })) },
-    uranium ? { label: "Uranium", text: `Spot ${formatPrice(uranium.price ?? uranium.value)}` } : null,
+    stories.length ? { label: "The main stories", items: stories } : null,
+    uranium ? { label: "Uranium price", text: `${formatPrice(price)} per lb` } : null,
+    movers.length ? { label: "Biggest stock moves, past week", items: movers.slice(0, 3).map((m) => ({ title: `${m.ticker} ${formatPrice(m.price)} ${formatPercent(m.pct)}` })) } : null,
+    buys.length ? { label: "What insiders bought", items: buys } : null,
   ]);
 
   return { subject, html, text, headers: unsubHeaders(email) };

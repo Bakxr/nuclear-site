@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import { quoteDay } from "../features/front/marketsData.js";
 import useDialog from "../hooks/useDialog.js";
 
 export default function StockModal({ stock, onClose }) {
@@ -9,6 +10,7 @@ export default function StockModal({ stock, onClose }) {
 
   if (!stock) return null;
 
+  const day = quoteDay([stock]);
   const data = stock.history || [];
   // Daily trading bars: ~5 per week, ~21 per month.
   const TRADING_DAYS = { "1W": 5, "1M": 21, "3M": 63 };
@@ -44,13 +46,14 @@ export default function StockModal({ stock, onClose }) {
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
         transition={{ type: "spring", damping: 25, stiffness: 300 }}
         style={{
-          background: "var(--np-bg)", borderRadius: "var(--np-r-md)", borderTop: "3px double var(--np-rule)", padding: "36px 40px", maxWidth: 640, width: "100%",
+          background: "var(--np-bg)", borderRadius: "var(--np-r-md)", borderTop: "3px double var(--np-rule)", padding: "clamp(24px, 5vw, 36px) clamp(18px, 5vw, 40px)", maxWidth: 640, width: "100%",
+          maxHeight: "calc(100dvh - 40px)", overflowY: "auto",
           color: "var(--np-text)", border: "1px solid rgba(var(--np-accent-rgb), 0.15)", position: "relative",
           boxShadow: "0 24px 80px rgba(0,0,0,0.5)",
         }}
       >
         <button aria-label="Close stock details" onClick={onClose} style={{
-          position: "absolute", top: 16, right: 20, background: "none", border: "none",
+          position: "absolute", top: 8, right: 8, width: 44, height: 44, background: "none", border: "none",
           color: "var(--np-text-muted)", fontSize: 28, cursor: "pointer", lineHeight: 1,
         }}>×</button>
 
@@ -60,21 +63,21 @@ export default function StockModal({ stock, onClose }) {
             <div id="stock-modal-title" style={{ fontFamily: "var(--np-font-mono)", fontSize: 28, fontWeight: 700, color: "var(--np-text)" }}>{stock.ticker}</div>
             <div style={{ fontSize: 14, color: "var(--np-text-muted)", marginTop: 2 }}>{stock.name}</div>
           </div>
-          <div style={{ textAlign: "right" }}>
+          <div style={{ }}>
             <div style={{ fontFamily: "var(--np-font-display)", fontSize: 36, fontWeight: 500 }}>${stock.price.toFixed(2)}</div>
             <div style={{ color: stock.change >= 0 ? "var(--np-up)" : "var(--np-down)", fontSize: 14, fontFamily: "var(--np-font-mono)", marginTop: 2 }}>
-              {stock.change >= 0 ? "+" : ""}{stock.change.toFixed(2)} ({stock.change >= 0 ? "+" : ""}{stock.pct.toFixed(2)}%) today
+              {stock.change >= 0 ? "+" : ""}{stock.change.toFixed(2)} ({stock.change >= 0 ? "+" : ""}{stock.pct.toFixed(2)}%){day ? ` ${day}` : ""}
             </div>
           </div>
         </div>
 
         {/* Time range buttons */}
-        <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
           {["1W", "1M", "3M", "6M"].map(r => (
             <button key={r} onClick={() => setTimeRange(r)} style={{
               background: timeRange === r ? "rgba(var(--np-accent-rgb), 0.2)" : "var(--np-surface-dim)",
               border: `1px solid ${timeRange === r ? "rgba(var(--np-accent-rgb), 0.4)" : "var(--np-border)"}`,
-              borderRadius: 8, padding: "6px 16px", color: timeRange === r ? "var(--np-accent)" : "var(--np-text-muted)",
+              borderRadius: "var(--np-r-sm)", padding: "6px 14px", minHeight: 36, color: timeRange === r ? "var(--np-accent)" : "var(--np-text-muted)",
               fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "var(--np-font-mono)",
             }}>{r}</button>
           ))}

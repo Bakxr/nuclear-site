@@ -4,9 +4,9 @@ import UserIcon from "../access/UserIcon.jsx";
 const SECTION_LINKS = [
   { key: "front", label: "Today" },
   { key: "stocks", label: "Markets" },
-  { key: "news", label: "The wire" },
-  { key: "globe", label: "Reactor map" },
-  { key: "smr", label: "SMR tracker" },
+  { key: "news", label: "News" },
+  { key: "globe", label: "Reactor map", short: "Map" },
+  { key: "smr", label: "SMR tracker", short: "SMRs" },
 ];
 
 function SearchIcon() {
@@ -94,7 +94,7 @@ export default function Masthead({
 
       <div className="np-mast-title">
         <a href="/" onClick={(e) => { e.preventDefault(); onView("home"); }}>Nuclear Pulse</a>
-        <div className="np-mast-tagline">Reactors · Uranium · Markets · Policy — from primary sources, every day</div>
+        <div className="np-mast-tagline">Nuclear power, uranium and the companies behind them, tracked daily</div>
       </div>
 
       <nav className="np-mast-nav" aria-label="Sections">
@@ -106,7 +106,9 @@ export default function Masthead({
                 type="button"
                 className={appView === "home" && activeSection === item.key ? "is-active" : undefined}
                 onClick={() => onSection(item.key)}
-              >{item.label}</button>
+              >
+                {item.short ? <><span className="np-mast-nav-full">{item.label}</span><span className="np-mast-nav-short">{item.short}</span></> : item.label}
+              </button>
             ))}
             <a href="/reactor-outages">Outages</a>
             <a

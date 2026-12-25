@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import LazySectionFallback from "../../components/LazySectionFallback.jsx";
 import TerminalGateState from "./TerminalGateState.jsx";
 
@@ -18,7 +18,13 @@ export default function TerminalRouteView({
   onOpenStock,
   onRefreshData,
 }) {
-  if (accessState === "loading") {
+  // Signing in on the access page triggers a membership check. Keep that page up
+  // while it runs, so the reader doesn't lose their place or their messages.
+  const [gateShown, setGateShown] = useState(false);
+  const showGate = accessState === "loading" ? gateShown : accessState !== "active";
+  if (showGate !== gateShown) setGateShown(showGate);
+
+  if (accessState === "loading" && !showGate) {
     return (
       <TerminalGateState
         title="Checking your access."
@@ -29,7 +35,7 @@ export default function TerminalRouteView({
     );
   }
 
-  if (accessState !== "active") {
+  if (showGate) {
     return (
       <Suspense fallback={<LazySectionFallback height={720} />}>
         <TerminalAccessPage onExitTerminal={onExitTerminal} />

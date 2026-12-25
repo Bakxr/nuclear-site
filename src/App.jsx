@@ -8,6 +8,9 @@ import { fetchStockHistory, fetchMultipleQuotes } from "./services/stocksAPI.js"
 import { useNewsFeed } from "./features/news/useNewsFeed.js";
 import { useNewsletter } from "./features/newsletter/useNewsletter.js";
 import NewsletterCapture from "./features/newsletter/NewsletterCapture.jsx";
+import SignupBand from "./features/newsletter/SignupBand.jsx";
+import SignupReceipt from "./features/newsletter/SignupReceipt.jsx";
+import BriefingPreview from "./features/newsletter/BriefingPreview.jsx";
 import useDarkMode from "./hooks/useDarkMode.js";
 import TimelineSection from "./features/sections/TimelineSection.jsx";
 import SmrSection from "./features/sections/SmrSection.jsx";
@@ -490,15 +493,8 @@ export default function NuclearPulse() {
     lastUpdated: newsLastUpdated,
     refresh: refreshNews,
   } = useNewsFeed();
-  const {
-    forms: newsletterForms,
-    isSubscribed,
-    showPopup: showSubscribePopup,
-    dismissPopup: dismissSubscribePopup,
-    handleEmailChange: handleNewsletterEmailChange,
-    handleWebsiteChange: handleNewsletterWebsiteChange,
-    handleSubscribe,
-  } = useNewsletter();
+  const newsletter = useNewsletter();
+  const { showPopup: showSubscribePopup, dismissPopup: dismissSubscribePopup } = newsletter;
   const [showAccountDialog, setShowAccountDialog] = useState(false);
 
   // Data section state
@@ -585,13 +581,6 @@ export default function NuclearPulse() {
   }, []);
   const popupDialogRef = useDialog(showSubscribePopup, dismissSubscribePopup);
 
-  const newsletter = {
-    forms: newsletterForms,
-    isSubscribed,
-    handleEmailChange: handleNewsletterEmailChange,
-    handleWebsiteChange: handleNewsletterWebsiteChange,
-    handleSubscribe,
-  };
   const { uranium: frontUranium, fleet: frontFleet } = useFrontSignals();
   const mastReadings = [
     frontUranium ? `U₃O₈ $${frontUranium.pricePerLb.toFixed(2)}/lb` : null,
@@ -683,6 +672,7 @@ export default function NuclearPulse() {
               price: currentPrice,
               change: quote?.change || 0,
               pct: quote?.pct || 0,
+              asOf: quote?.asOf ?? null,
               history,
             };
           })
@@ -1084,6 +1074,7 @@ export default function NuclearPulse() {
         </>
       ) : (
         <>
+          <SignupBand newsletter={newsletter} />
           <FrontPage
             sectionRef={sectionRefs.front}
             news={news}
@@ -1091,7 +1082,6 @@ export default function NuclearPulse() {
             stocks={stocks}
             onOpenStock={setSelectedStock}
             onShowWire={() => scrollTo("news")}
-            newsletter={newsletter}
           />
 
           <MarketsTable
@@ -1126,6 +1116,8 @@ export default function NuclearPulse() {
             setSearchQuery={setSearchQuery}
             scrollTo={scrollTo}
           />
+
+          <BriefingPreview news={news} stocks={stocks} newsletter={newsletter} />
 
           <GlobeSection
             sectionRef={sectionRefs.globe}
@@ -1195,7 +1187,7 @@ export default function NuclearPulse() {
       />
 
       <AnimatePresence>
-        {showSubscribePopup && !isSubscribed && (
+        {showSubscribePopup && (!newsletter.isSubscribed || newsletter.justSubscribed) && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -1256,25 +1248,24 @@ export default function NuclearPulse() {
               >
                 ×
               </button>
-              <div className="np-kicker">The Sunday briefing</div>
-              <h3 id="newsletter-popup-title" style={{ fontFamily: "var(--np-font-display)", fontSize: "clamp(28px,4vw,40px)", lineHeight: 1.08, margin: "10px 0 10px" }}>
+              <h3 id="newsletter-popup-title" style={{ fontFamily: "var(--np-font-display)", fontSize: "clamp(28px,4vw,40px)", fontWeight: 500, lineHeight: 1.08, margin: "10px 44px 10px 0" }}>
                 The week in nuclear, in five minutes.
               </h3>
-              <p style={{ fontSize: 16, color: "var(--np-text-muted)", lineHeight: 1.6, margin: "0 0 18px" }}>
-                One email every Sunday: the stories that mattered, the uranium price and the stocks that moved. Free.
-              </p>
-              <NewsletterCapture
-                surface="popup"
-                form={newsletterForms.popup}
-                success={false}
-                onEmailChange={handleNewsletterEmailChange}
-                onWebsiteChange={handleNewsletterWebsiteChange}
-                onSubmit={handleSubscribe}
-                placeholder="Email for the weekly briefing"
-                buttonLabel="Join free"
-                inputStyle={{ width: "100%" }}
-                note="Free weekly email. No spam. Unsubscribe anytime."
-              />
+              {newsletter.justSubscribed ? <SignupReceipt newsletter={newsletter} /> : (
+                <>
+                  <p style={{ fontSize: 16, color: "var(--np-text-muted)", lineHeight: 1.6, margin: "0 0 18px" }}>
+                    A free email every Sunday: the main stories, the uranium price and the week&apos;s biggest stock moves.
+                  </p>
+                  <NewsletterCapture
+                    surface="popup"
+                    form={newsletter.forms.popup}
+                    onEmailChange={newsletter.handleEmailChange}
+                    onWebsiteChange={newsletter.handleWebsiteChange}
+                    onSubmit={newsletter.handleSubscribe}
+                    note="Free. Unsubscribe with one click."
+                  />
+                </>
+              )}
             </motion.div>
           </motion.div>
         )}

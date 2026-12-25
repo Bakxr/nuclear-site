@@ -42,4 +42,21 @@ garbage line
     expect(result.total).toBe(2);
     expect(result.units.map((u) => u.unit)).toEqual(['Vogtle 4', 'Wolf Creek 1']);
   });
+
+  it('leaves out a closed plant that has not restarted, and counts it once it has', () => {
+    const file = (today, before) => `ReportDt|Unit|Power
+12/23/2026 12:00:00 AM|Oconee 1|100
+12/23/2026 12:00:00 AM|Palisades|${today}
+12/23/2026 12:00:00 AM|Salem 1|0
+12/22/2026 12:00:00 AM|Oconee 1|100
+12/22/2026 12:00:00 AM|Palisades|${before}`;
+
+    const waiting = parseFleetStatus(file(0, 0));
+    expect(waiting).toMatchObject({ total: 2, online: 1, avgPower: 50, awaitingRestart: ['Palisades'] });
+    expect(waiting.units.map((u) => u.unit)).not.toContain('Palisades');
+
+    expect(parseFleetStatus(file(30, 0))).toMatchObject({ total: 3, online: 2, awaitingRestart: [] });
+    // An outage after the restart is an ordinary outage.
+    expect(parseFleetStatus(file(0, 40))).toMatchObject({ total: 3, online: 1, awaitingRestart: [] });
+  });
 });

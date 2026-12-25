@@ -131,7 +131,7 @@ export function personName(filer) {
 
 // One purchase is often filed as several lots at different prices. Adds up the
 // lots for the same person, company and day so the post states the whole buy.
-function combineLots(trades) {
+export function combineLots(trades) {
   const buys = new Map();
   for (const t of trades) {
     const key = `${t.ticker}|${t.filer}|${t.date}`;

@@ -54,6 +54,10 @@ function safeFromCodePoint(code) {
   }
 }
 
+const ACCENTS = {
+  acute: "\u0301", grave: "\u0300", circ: "\u0302", uml: "\u0308", tilde: "\u0303", cedil: "\u0327", caron: "\u030c", ring: "\u030a",
+};
+
 function decodeEntities(text = "") {
   return text
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
@@ -72,8 +76,22 @@ function decodeEntities(text = "") {
     .replace(/&(rdquo|ldquo);/g, '"')
     .replace(/&(mdash|ndash);/g, (_, name) => (name === "mdash" ? "—" : "–"))
     .replace(/&hellip;/g, "…")
+    // Accented letters by name (&eacute; &uuml; &ccedil; …).
+    .replace(/&([a-z])(acute|grave|circ|uml|tilde|cedil|caron|ring);/gi, (_, letter, mark) => (letter + ACCENTS[mark.toLowerCase()]).normalize("NFC"))
     // Entity-encoded markup (&lt;p&gt;) only becomes a tag after decoding.
     .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Feed excerpts carry leftovers that readers shouldn't see: pasted style rules
+// ("p.p1 {margin: 0px}"), WordPress's "The post X appeared first on Y." and
+// half an entity where the feed itself cut the text ("Le&oa").
+export function cleanExcerpt(text = "") {
+  return text
+    .replace(/(?:^|\s)[\w.#-]+(?:\s*,\s*[\w.#-]+)*\s*\{[^{}]*:[^{}]*\}/g, " ")
+    .replace(/\s*The post .{1,300}? appeared first on .*$/i, "")
+    .replace(/&[a-z]{1,8}$/i, "")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -175,7 +193,7 @@ export function parseFeed(xml, feed) {
 
   const parsed = blocks.map((block) => {
     const title = matchTag(block, "title");
-    const description = matchTag(block, "description|summary|content:encoded|content");
+    const description = cleanExcerpt(matchTag(block, "description|summary|content:encoded|content"));
     const rawLink = isAtom ? matchAtomLink(block) : matchRssLink(block) || matchTag(block, "guid");
     const link = canonicalize(rawLink);
     const dateText = matchTag(block, "pubDate|published|updated|dc:date");
@@ -202,7 +220,7 @@ export function parseFeed(xml, feed) {
       tag,
       relevanceScore: relevance,
       engagementScore: engagementScore(feed, pubDate, relevance, title),
-      curiosityHook: description.slice(0, 220) || null,
+      curiosityHook: cleanExcerpt(description.slice(0, 220)) || null,
       newsletterCTA: "Get weekly updates on the nuclear renaissance",
       _feedId: feed.id,
     };

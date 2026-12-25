@@ -7,13 +7,21 @@ const POPUP_DISMISSED_KEY = "np-newsletter-popup-dismissed";
 const POPUP_SNOOZE_KEY = "np-newsletter-popup-snoozed-until";
 const POPUP_SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
 const FORM_DEFAULT = { email: "", website: "", status: "idle", error: "" };
-const SURFACES = ["hero", "inline", "footer", "popup"];
+const SURFACES = ["hero", "preview", "popup"];
 
 function storageGet(storage, key) {
   try {
     return window[storage].getItem(key);
   } catch {
     return null;
+  }
+}
+
+function storageRemove(storage, key) {
+  try {
+    window[storage].removeItem(key);
+  } catch {
+    // storage unavailable — in-memory state still applies
   }
 }
 
@@ -33,14 +41,17 @@ function allSurfaces(patch, prev) {
   return Object.fromEntries(SURFACES.map((surface) => [surface, { ...(prev?.[surface] || FORM_DEFAULT), ...patch }]));
 }
 
-// Newsletter sign-up state shared by every form on the page (hero, inline,
-// footer, popup): one success marks them all done. Also owns the popup's
+// Newsletter sign-up state shared by every form on the page (the band under
+// the nav, the email preview, the popup): one success marks them all done.
+// `justSubscribed` is true from a success until the page is reloaded, while
+// the reader still has to confirm; `isSubscribed` is remembered on the device. Also owns the popup's
 // trigger rules (60s on the page, or exit intent on desktop; at most once per
 // session, snoozed 14 days after a dismissal).
 export function useNewsletter() {
   const [isSubscribed, setIsSubscribed] = useState(() => storageGet("localStorage", STORAGE_KEY) === "1");
   const [forms, setForms] = useState(() => allSurfaces(isSubscribed ? { status: "success" } : {}));
   const [showPopup, setShowPopup] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState("");
 
   const updateForm = useCallback((surface, patch) => {
     setForms((prev) => ({ ...prev, [surface]: { ...prev[surface], ...patch } }));
@@ -94,7 +105,15 @@ export function useNewsletter() {
     };
   }, [isSubscribed, maybeOpenPopup]);
 
-  async function handleSubscribe(surface = "footer") {
+  // Back to an empty form, for a mistyped address or a lost confirmation.
+  const startOver = useCallback(() => {
+    storageRemove("localStorage", STORAGE_KEY);
+    setIsSubscribed(false);
+    setPendingEmail("");
+    setForms(() => allSurfaces({}));
+  }, []);
+
+  async function handleSubscribe(surface = "hero") {
     const form = forms[surface];
     const trimmed = form.email.trim();
     if (!trimmed) {
@@ -121,7 +140,10 @@ export function useNewsletter() {
       }
 
       setIsSubscribed(true);
-      setShowPopup(false);
+      setPendingEmail(trimmed);
+      // The popup stays open to say "check your inbox"; closing it early left
+      // popup sign-ups with no sign that a confirmation was needed.
+      if (surface !== "popup") setShowPopup(false);
       storageSet("localStorage", STORAGE_KEY, "1");
       storageSet("sessionStorage", POPUP_DISMISSED_KEY, "1");
       setForms((prev) => allSurfaces({ status: "success", error: "" }, prev));
@@ -133,6 +155,9 @@ export function useNewsletter() {
   return {
     forms,
     isSubscribed,
+    justSubscribed: isSubscribed && Boolean(pendingEmail),
+    pendingEmail,
+    startOver,
     showPopup,
     dismissPopup,
     handleEmailChange,

@@ -24,15 +24,22 @@ async function fetchText(url) {
   }
 }
 
+// Closed plants on their way back appear in the NRC's daily list at 0% long
+// before they run. They are not part of the operating fleet (94 units in
+// December 2026), so they are left out until the file shows them producing.
+const AWAITING_RESTART = ["Palisades"];
+
 /**
  * Parse the NRC Power Reactor Status file: pipe-delimited
  * "ReportDt|Unit|Power" rows, newest report date first. Returns the most
- * recent day's snapshot, or null when the file has no usable rows.
+ * recent day's snapshot, or null when the file has no usable rows. Units still
+ * waiting for their first restart are listed in `awaitingRestart`, not counted.
  */
 export function parseFleetStatus(text) {
   const lines = String(text).split(/\r?\n/);
   let reportDate = null;
-  const units = [];
+  const listed = [];
+  const restarted = new Set();
 
   for (const line of lines) {
     const parts = line.split("|");
@@ -42,14 +49,18 @@ export function parseFleetStatus(text) {
 
     const dateKey = rawDate.trim().split(" ")[0];
     if (!reportDate) reportDate = dateKey;
-    // The file is newest-first; stop once rows roll over to an older day.
-    if (dateKey !== reportDate) break;
 
     const unit = rawUnit.trim();
     const power = Number(rawPower);
     if (!unit || !Number.isFinite(power)) continue;
-    units.push({ unit, power });
+    if (power > 0 && AWAITING_RESTART.includes(unit)) restarted.add(unit);
+    // The file is newest-first; older days only show whether a unit has restarted.
+    if (dateKey === reportDate) listed.push({ unit, power });
   }
+
+  const isWaiting = ({ unit }) => AWAITING_RESTART.includes(unit) && !restarted.has(unit);
+  const units = listed.filter((u) => !isWaiting(u));
+  const awaitingRestart = listed.filter(isWaiting).map((u) => u.unit);
 
   if (!reportDate || !units.length) return null;
 
@@ -58,7 +69,7 @@ export function parseFleetStatus(text) {
   const atFullPower = units.filter((u) => u.power >= 100).length;
   const avgPower = Math.round((units.reduce((sum, u) => sum + u.power, 0) / total) * 10) / 10;
 
-  return { reportDate, total, online, atFullPower, avgPower, units };
+  return { reportDate, total, online, atFullPower, avgPower, units, awaitingRestart };
 }
 
 /**
@@ -67,7 +78,8 @@ export function parseFleetStatus(text) {
  */
 export async function fetchNrcFleetStatus({ force = false } = {}) {
   const cached = await readTerminalCache(CACHE_KEY);
-  if (!force && cached?.payload && Date.now() - new Date(cached.updatedAt).getTime() < CACHE_TTL_MS) {
+  // Snapshots saved before `awaitingRestart` existed counted those units; refetch.
+  if (!force && cached?.payload?.awaitingRestart && Date.now() - new Date(cached.updatedAt).getTime() < CACHE_TTL_MS) {
     return cached.payload;
   }
 

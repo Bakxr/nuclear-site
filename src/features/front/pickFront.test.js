@@ -18,10 +18,31 @@ describe("pickFront", () => {
     expect(pickFront([hot, big], { now }).lead).toBe(big);
   });
 
-  it("only leads with recent stories when there are any", () => {
-    const old = article({ title: "Old", related: [{}, {}], pubDate: new Date(now - 72 * 3600_000) });
-    const fresh = article({ title: "Fresh" });
-    expect(pickFront([old, fresh], { now }).lead).toBe(fresh);
+  it("only leads with recent stories when there are enough of them", () => {
+    const old = article({ title: "Old", related: [{}, {}], pubDate: new Date(now - 60 * 3600_000) });
+    const fresh = [60, 55, 50].map((engagementScore) => article({ title: "Fresh", engagementScore }));
+    expect(pickFront([old, ...fresh], { now }).lead).toBe(fresh[0]);
+  });
+
+  it("looks further back on a quiet day instead of leading with the only new item", () => {
+    const only = article({ title: "Minor item" });
+    const older = [article({ title: "Big", related: [{}] }), article(), article()].map((a) => ({ ...a, pubDate: new Date(now - 50 * 3600_000) }));
+    expect(pickFront([only, ...older], { now }).lead).toBe(older[0]);
+  });
+
+  it("never leads with an interview or podcast when there is news", () => {
+    const interview = article({ title: "The POWER Interview: a CEO talks", engagementScore: 90 });
+    const news = article({ title: "Reactor starts up" });
+    expect(pickFront([interview, news], { now }).lead).toBe(news);
+    expect(pickFront([interview], { now }).lead).toBe(interview);
+  });
+
+  it("keeps a blog's posts about itself off the front page", () => {
+    const self = article({ title: "Neutron Bytes 2026 Annual Report", source: "Neutron Bytes", engagementScore: 90 });
+    const official = article({ title: "IAEA reviews a plant", source: "IAEA", isOfficial: true });
+    const { lead, secondary } = pickFront([self, official], { now });
+    expect(lead).toBe(official);
+    expect(secondary).toEqual([]);
   });
 
   it("spreads secondary stories across tags first", () => {

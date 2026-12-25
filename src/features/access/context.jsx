@@ -40,7 +40,7 @@ export function AccessProvider({ children }) {
   const [session, setSession] = useState(null);
   const [membership, setMembership] = useState(null);
   const [authReady, setAuthReady] = useState(() => !isBrowserSupabaseConfigured);
-  const [membershipLoading, setMembershipLoading] = useState(false);
+  const [membershipLoadedFor, setMembershipLoadedFor] = useState(null);
   const [membershipError, setMembershipError] = useState("");
 
   useEffect(() => {
@@ -55,7 +55,7 @@ export function AccessProvider({ children }) {
         if (!data.session) {
           setMembership(null);
           setMembershipError("");
-          setMembershipLoading(false);
+          setMembershipLoadedFor(null);
         }
         setAuthReady(true);
       });
@@ -68,7 +68,7 @@ export function AccessProvider({ children }) {
         if (!nextSession) {
           setMembership(null);
           setMembershipError("");
-          setMembershipLoading(false);
+          setMembershipLoadedFor(null);
         }
       });
     });
@@ -85,7 +85,6 @@ export function AccessProvider({ children }) {
     let active = true;
 
     async function loadMembership() {
-      setMembershipLoading(true);
       setMembershipError("");
 
       const { data, error } = await supabase
@@ -99,12 +98,12 @@ export function AccessProvider({ children }) {
       if (error) {
         setMembership(null);
         setMembershipError(error.message || "Could not load account access.");
-        setMembershipLoading(false);
+        setMembershipLoadedFor(session.user.id);
         return;
       }
 
       setMembership(data || null);
-      setMembershipLoading(false);
+      setMembershipLoadedFor(session.user.id);
     }
 
     loadMembership();
@@ -112,6 +111,11 @@ export function AccessProvider({ children }) {
       active = false;
     };
   }, [session, supabase]);
+
+  // Only the first lookup for a user counts as loading. Supabase hands out a new
+  // session on token refresh and tab focus, and checkout polls for access; those
+  // re-reads happen in the background and must not unmount the page.
+  const membershipLoading = Boolean(session?.user) && membershipLoadedFor !== session.user.id;
 
   const accessState = useMemo(() => {
     if (!authReady) return "loading";
@@ -168,7 +172,6 @@ export function AccessProvider({ children }) {
       return null;
     }
 
-    setMembershipLoading(true);
     const { data, error } = await supabase
       .from("billing_memberships")
       .select("*")
@@ -176,13 +179,11 @@ export function AccessProvider({ children }) {
       .maybeSingle();
 
     if (error) {
-      setMembershipLoading(false);
       setMembershipError(error.message || "Could not refresh account access.");
       throw new Error(error.message || "Could not refresh account access.");
     }
 
     setMembership(data || null);
-    setMembershipLoading(false);
     setMembershipError("");
     return data || null;
   }, [session, supabase]);

@@ -125,10 +125,11 @@ export default function SearchOverlay({ query, plants, news, stocks, onSelectPla
     { key: "country", label: "Countries", results: countryResults },
   ].filter((section) => section.results.length > 0);
 
-  if (!q || totalCount === 0) return null;
+  if (!q) return null;
 
   return (
     <motion.div
+      className="np-search-results"
       aria-label="Search results"
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
@@ -196,11 +197,11 @@ export default function SearchOverlay({ query, plants, news, stocks, onSelectPla
                 >
                   <div>
                     <div style={{ fontWeight: 600, fontSize: 13.5, color: "var(--np-text)" }}>{highlight(plant.name, query)}</div>
-                    <div style={{ fontSize: 11, color: "var(--np-text-muted)", marginTop: 1 }}>{highlight(plant.country, query)} | {plant.type}</div>
+                    <div style={{ fontSize: 11, color: "var(--np-text-muted)", marginTop: 1 }}>{highlight(plant.country, query)} · {plant.type}</div>
                   </div>
                   <div style={{ textAlign: "right", flexShrink: 0, marginLeft: 12 }}>
                     <div style={{ fontFamily: "var(--np-font-mono)", fontSize: 12, fontWeight: 600 }}>{plant.capacity.toLocaleString()} MW</div>
-                    <div style={{ fontSize: 10, color: STATUS_TEXT_COLORS[plant.status] || STATUS_TEXT_COLORS.Idle }}>* {plant.status}</div>
+                    <div style={{ fontSize: 10, color: STATUS_TEXT_COLORS[plant.status] || STATUS_TEXT_COLORS.Idle }}>{plant.status}</div>
                   </div>
                 </button>
               );
@@ -236,7 +237,7 @@ export default function SearchOverlay({ query, plants, news, stocks, onSelectPla
                   </div>
                   <div style={{ textAlign: "right", flexShrink: 0, marginLeft: 12 }}>
                     {stock.price > 0 && <div style={{ fontFamily: "var(--np-font-mono)", fontSize: 13, fontWeight: 600 }}>${stock.price.toFixed(2)}</div>}
-                    {stock.pct !== undefined && <div style={{ fontSize: 11, color: isUp ? "#4ade80" : "#f87171" }}>{isUp ? "+" : ""}{stock.pct.toFixed(2)}%</div>}
+                    {stock.pct !== undefined && <div style={{ fontSize: 11, color: isUp ? "var(--np-up)" : "var(--np-down)" }}>{isUp ? "+" : ""}{stock.pct.toFixed(2)}%</div>}
                   </div>
                 </button>
               );
@@ -281,7 +282,7 @@ export default function SearchOverlay({ query, plants, news, stocks, onSelectPla
                     >
                       {highlight(item.title, query)}
                     </div>
-                    <div style={{ fontSize: 11, color: "var(--np-text-muted)", marginTop: 3 }}>{item.source} | {item.date}</div>
+                    <div style={{ fontSize: 11, color: "var(--np-text-muted)", marginTop: 3 }}>{item.source} · {item.date}</div>
                   </div>
                   <span
                     style={{
@@ -329,7 +330,7 @@ export default function SearchOverlay({ query, plants, news, stocks, onSelectPla
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <div>
                       <div style={{ fontWeight: 600, fontSize: 13.5 }}>{highlight(country.country, query)}</div>
-                      <div style={{ fontSize: 11, color: "var(--np-text-muted)", marginTop: 1 }}>{country.reactors} reactors | {country.capacity}</div>
+                      <div style={{ fontSize: 11, color: "var(--np-text-muted)", marginTop: 1 }}>{country.reactors} reactors · {country.capacity}</div>
                     </div>
                   </div>
                   <div style={{ fontFamily: "var(--np-font-mono)", fontSize: 15, fontWeight: 700, color: "var(--np-accent)" }}>
@@ -357,8 +358,8 @@ export default function SearchOverlay({ query, plants, news, stocks, onSelectPla
           alignItems: "center",
         }}
       >
-        <span>{totalCount} result{totalCount !== 1 ? "s" : ""}</span>
-        <span>↑↓ to move · Enter to open · Esc to close</span>
+        <span role="status">{totalCount === 0 ? `Nothing found for “${query.trim()}”. Try a plant, a country or a ticker.` : `${totalCount} result${totalCount !== 1 ? "s" : ""}`}</span>
+        <span className="np-search-keys" hidden={totalCount === 0}>↑↓ to move · Enter to open · Esc to close</span>
       </div>
     </motion.div>
   );

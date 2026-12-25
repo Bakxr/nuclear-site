@@ -34,6 +34,8 @@ export async function fetchQuote(ticker) {
     low: data.l || 0,
     open: data.o || 0,
     previousClose: data.pc || 0,
+    // When the price was last traded (ms), so "today" is only said when true.
+    asOf: data.t ? data.t * 1000 : null,
   };
 
   quoteCache.set(cacheKey, { ts: Date.now(), payload });

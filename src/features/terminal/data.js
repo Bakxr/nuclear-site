@@ -186,6 +186,7 @@ function buildMarketInstruments(stocks, updatedAt) {
       low: stock.low || null,
       open: stock.open || null,
       previousClose: stock.previousClose || null,
+      asOf: stock.asOf ?? null,
       high52: stock.high52 ?? null,
       low52: stock.low52 ?? null,
       volume: stock.volume ?? null,
@@ -209,6 +210,8 @@ function buildNewsArticles(news, updatedAt) {
       tag: item.tag || "Industry",
       dateLabel: item.date,
       sourceName: item.source,
+      // Other outlets carrying the same story (see clusterArticles).
+      related: item.related || [],
       curiosityHook: item.curiosityHook || "",
       whyItMatters: item.whyItMatters || "",
       engagementScore: item.engagementScore || 0,

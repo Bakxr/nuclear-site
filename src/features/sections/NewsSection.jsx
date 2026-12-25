@@ -10,7 +10,7 @@ const SORTS = [
   { key: "source", label: "By source" },
 ];
 
-// "The wire": every story not already on the front page, as a ruled list.
+// News: every story not already on the front page, as a ruled list.
 export default function NewsSection({
   sectionRef,
   news,
@@ -45,7 +45,7 @@ export default function NewsSection({
     <ErrorBoundary section="News">
       <section ref={sectionRef} className="np-wrap" style={{ paddingTop: "var(--np-section-y)", scrollMarginTop: 60 }}>
         <SectionHeader
-          label="The wire"
+          label="News"
           meta={archive ? (newsLoading ? "Loading live feeds…" : "Live feeds unavailable") : [`${news.length} stories`, `${uniqueNewsSources} sources`, updated].filter(Boolean).join(" · ")}
           title={archive && !newsLoading ? "From the archive" : "Everything else today"}
         />
