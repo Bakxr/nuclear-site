@@ -3,6 +3,7 @@ import { checkRateLimit } from "../_lib/rateLimit.js";
 import { fetchBatchQuotes } from "../_lib/market.js";
 import { fetchPredictionMarkets } from "../_lib/predictionMarkets.js";
 import { fetchPriceHistories, toChartHistory } from "../_lib/priceHistory.js";
+import { sendStocksPage } from "../_lib/searchPages/stocks.js";
 import { FEATURED_STOCKS, STOCKS_BASE } from "../../src/data/constants.js";
 import { marketTopicKey } from "../../src/features/terminal/marketTopic.js";
 
@@ -11,6 +12,10 @@ const ALLOWED_TICKERS = new Set(STOCKS_BASE.map((stock) => stock.ticker.toUpperC
 const PREDICTION_TEASER_LIMIT = 6;
 
 export default async function handler(req, res) {
+  // /uranium-stocks (vercel.json rewrite; shares this function because the
+  // Hobby plan caps a deployment at 12).
+  if (req.query?.view === "stocks") return sendStocksPage(req, res);
+
   if (!ensureAllowedOrigin(req, res, ["GET", "OPTIONS"])) return;
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
 

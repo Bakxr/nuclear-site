@@ -1,6 +1,9 @@
 import { readTerminalCache, writeTerminalCache } from "./terminalStore.js";
 
 const CACHE_KEY = "nrc_fleet_pulse_v1";
+const HISTORY_CACHE_KEY = "nrc_fleet_history_v1";
+const HISTORY_TTL_MS = 2 * 60 * 60 * 1000;
+const HISTORY_DAYS = 365;
 // NRC publishes once a day (early morning ET); cache for 6 hours.
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 10_000;
@@ -86,4 +89,63 @@ export async function fetchNrcFleetStatus({ force = false } = {}) {
     console.warn("[nrc-fleet] fetch failed:", err?.message || err);
     return cached?.payload || null;
   }
+}
+
+function toIsoDate(raw) {
+  const match = String(raw).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  return match ? `${match[3]}-${match[1].padStart(2, "0")}-${match[2].padStart(2, "0")}` : null;
+}
+
+/**
+ * Every report day in the NRC status file(s), oldest first:
+ * `{ dates: ["2026-01-01", …], units: { "Vogtle 3": [100, null, …] } }`.
+ * `null` marks a day the unit has no reading. Only units in the latest report
+ * are kept, so closed or renamed units drop out.
+ */
+export function parseFleetHistory(text, maxDays = HISTORY_DAYS) {
+  const days = new Map();
+  for (const line of String(text).split(/\r?\n/)) {
+    const parts = line.split("|");
+    if (parts.length !== 3) continue;
+    const date = toIsoDate(parts[0]);
+    const unit = parts[1].trim();
+    const power = parts[2].trim() === "" ? NaN : Number(parts[2]);
+    if (!date || !unit || !Number.isFinite(power)) continue;
+    if (!days.has(date)) days.set(date, new Map());
+    days.get(date).set(unit, power);
+  }
+  const dates = [...days.keys()].sort().slice(-maxDays);
+  if (!dates.length) return null;
+  const names = [...days.get(dates.at(-1)).keys()].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  return {
+    dates,
+    units: Object.fromEntries(names.map((name) => [name, dates.map((date) => days.get(date).get(name) ?? null)])),
+  };
+}
+
+let historyInFlight = null;
+
+/** Up to a year of daily readings for every US unit. Null when unavailable. */
+export async function fetchNrcFleetHistory() {
+  const cached = await readTerminalCache(HISTORY_CACHE_KEY);
+  if (cached?.payload && Date.now() - new Date(cached.updatedAt).getTime() < HISTORY_TTL_MS) return cached.payload;
+
+  historyInFlight ??= (async () => {
+    try {
+      const year = new Date().getUTCFullYear();
+      const files = await Promise.allSettled([fetchText(statusUrl(year)), fetchText(statusUrl(year - 1))]);
+      const parsed = parseFleetHistory(files.map((f) => (f.status === "fulfilled" ? f.value : "")).join("\n"));
+      const previousLatest = cached?.payload?.dates?.at(-1) || "";
+      // If this year's file failed, last year's alone must not replace newer data.
+      if (!parsed || parsed.dates.at(-1) < previousLatest) return cached?.payload || null;
+      await writeTerminalCache(HISTORY_CACHE_KEY, parsed);
+      return parsed;
+    } catch (err) {
+      console.warn("[nrc-fleet] history failed:", err?.message || err);
+      return cached?.payload || null;
+    } finally {
+      historyInFlight = null;
+    }
+  })();
+  return historyInFlight;
 }

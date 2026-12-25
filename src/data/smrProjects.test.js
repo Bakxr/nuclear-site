@@ -30,16 +30,16 @@ describe('SMR project list', () => {
   });
 });
 
-describe('static search pages', () => {
+describe('static search page', () => {
   beforeAll(() => { execFileSync('node', ['scripts/build-seo-pages.mjs']); });
 
-  it.each(['uranium-stocks', 'smr-tracker', 'reactor-outages'])('/%s loads visit tracking once', (slug) => {
-    expect(page(slug).split('src="/_vercel/insights/script.js"').length - 1).toBe(1);
+  it('/smr-tracker loads visit tracking once', () => {
+    expect(page('smr-tracker').split('src="/_vercel/insights/script.js"').length - 1).toBe(1);
   });
 
   it('shows the review date and TBD instead of null', () => {
     const html = page('smr-tracker');
-    expect(html).toContain(`Last checked ${SMR_REVIEWED_AT}`);
+    expect(html).toContain(`Last checked <time datetime="${SMR_REVIEWED_AT}">`);
     expect(html).toContain('>TBD<');
     expect(html).not.toContain('>null<');
   });

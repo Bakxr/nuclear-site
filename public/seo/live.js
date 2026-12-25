@@ -1,89 +1,109 @@
-// Fills live figures into the static SEO pages. The pages are complete
-// without it; this only adds today's prices and reactor status.
+// Extras for the search pages: table sorting, the plant filter, the chart
+// crosshair and the newsletter form. The pages are complete without it.
+
+// Click a column heading to sort. Cells may carry a raw value in data-sort.
 (function () {
-  function fmtPrice(value) {
-    return Number.isFinite(value) && value > 0 ? "$" + value.toFixed(2) : "—";
+  function valueOf(row, index) {
+    var cell = row.cells[index];
+    var raw = cell.hasAttribute("data-sort") ? cell.getAttribute("data-sort") : cell.textContent.trim();
+    if (raw === "" || raw === "—") return null;
+    return isNaN(raw) ? raw.toLowerCase() : Number(raw);
   }
-  function fmtPct(value) {
-    if (!Number.isFinite(value)) return "—";
-    return (value >= 0 ? "+" : "") + value.toFixed(2) + "%";
-  }
-  function escapeHtml(text) {
-    return String(text).replace(/[&<>"]/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+  document.querySelectorAll("table[data-sortable]").forEach(function (table) {
+    var heads = table.tHead.rows[0].cells;
+    Array.prototype.forEach.call(heads, function (th, index) {
+      if (th.hasAttribute("data-nosort")) return;
+      var button = document.createElement("button");
+      button.type = "button";
+      button.textContent = th.textContent;
+      th.textContent = "";
+      th.appendChild(button);
+      button.addEventListener("click", function () {
+        var first = th.classList.contains("num") ? "descending" : "ascending";
+        var other = first === "descending" ? "ascending" : "descending";
+        var next = th.getAttribute("aria-sort") === first ? other : first;
+        Array.prototype.forEach.call(heads, function (h) { h.removeAttribute("aria-sort"); });
+        th.setAttribute("aria-sort", next);
+        var sign = next === "ascending" ? 1 : -1;
+        var body = table.tBodies[0];
+        Array.prototype.slice.call(body.rows)
+          .map(function (row) { return { row: row, value: valueOf(row, index) }; })
+          .sort(function (a, b) {
+            if (a.value === null || b.value === null) return (a.value === null) - (b.value === null);
+            return a.value < b.value ? -sign : a.value > b.value ? sign : 0;
+          })
+          .forEach(function (item) { body.appendChild(item.row); });
+      });
     });
-  }
+  });
+})();
 
-  var tickerCells = document.querySelectorAll("[data-price]");
-  if (tickerCells.length) {
-    var tickers = Array.prototype.map.call(tickerCells, function (el) { return el.getAttribute("data-price"); });
-    // /api/market/quotes accepts at most 20 symbols per request.
-    var requests = [];
-    for (var i = 0; i < tickers.length; i += 20) {
-      requests.push(
-        fetch("/api/market/quotes?tickers=" + encodeURIComponent(tickers.slice(i, i + 20).join(",")))
-          .then(function (res) { return res.ok ? res.json() : null; })
-          .catch(function () { return null; })
-      );
+// Type to narrow a table: <div data-filter="table-id" hidden>.
+(function () {
+  document.querySelectorAll("[data-filter]").forEach(function (box) {
+    var table = document.getElementById(box.getAttribute("data-filter"));
+    var input = box.querySelector("input");
+    var note = box.querySelector("[role=status]");
+    if (!table) return;
+    box.hidden = false;
+    input.addEventListener("input", function () {
+      var query = input.value.trim().toLowerCase();
+      var shown = 0;
+      Array.prototype.forEach.call(table.tBodies[0].rows, function (row) {
+        row.hidden = query !== "" && row.textContent.toLowerCase().indexOf(query) === -1;
+        if (!row.hidden) shown += 1;
+      });
+      note.textContent = query ? shown + (shown === 1 ? " reactor" : " reactors") : "";
+    });
+  });
+})();
+
+// Chart readout: follows the pointer, or the arrow keys when focused.
+(function () {
+  document.querySelectorAll("[data-chart]").forEach(function (chart) {
+    var data = JSON.parse(chart.getAttribute("data-chart"));
+    var svg = chart.querySelector("svg");
+    var rule = document.createElement("i");
+    var tip = document.createElement("div");
+    var value = document.createElement("b");
+    var when = document.createElement("span");
+    var current = data.dates.length - 1;
+    rule.className = "crosshair";
+    tip.className = "tip";
+    tip.setAttribute("aria-live", "polite");
+    tip.appendChild(value);
+    tip.appendChild(when);
+    chart.appendChild(rule);
+    chart.appendChild(tip);
+    function show(index) {
+      current = Math.max(0, Math.min(data.dates.length - 1, index));
+      var box = svg.getBoundingClientRect();
+      var x = (data.left + (current + 0.5) * data.step) / data.width * box.width;
+      var v = data.values[current];
+      value.textContent = v === null ? "No reading" : v + data.suffix;
+      when.textContent = new Date(data.dates[current] + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+      chart.classList.add("is-on");
+      var offset = box.left - chart.getBoundingClientRect().left;
+      rule.style.left = offset + x + "px";
+      tip.style.left = offset + Math.max(0, Math.min(box.width - tip.offsetWidth, x - tip.offsetWidth / 2)) + "px";
     }
-    Promise.all(requests)
-      .then(function (parts) {
-        var quotes = {};
-        var payload = null;
-        parts.forEach(function (part) {
-          if (!part) return;
-          payload = part;
-          Object.keys(part.quotes || {}).forEach(function (key) { quotes[key] = part.quotes[key]; });
-        });
-        tickerCells.forEach(function (el) {
-          var q = quotes[el.getAttribute("data-price")];
-          if (!q) return;
-          el.textContent = fmtPrice(q.price);
-          var pctCell = el.parentElement.querySelector("[data-pct]");
-          if (pctCell) {
-            pctCell.textContent = fmtPct(q.pct);
-            pctCell.className = "num " + (q.pct >= 0 ? "up" : "down");
-          }
-        });
-        var stamp = document.querySelector("[data-updated]");
-        if (stamp && payload && payload.fetchedAt) {
-          stamp.textContent = "Prices updated " + new Date(payload.fetchedAt).toLocaleString();
-        }
-      })
-      .catch(function () {});
-  }
-
-  var fleetTable = document.querySelector("[data-fleet]");
-  if (fleetTable) {
-    fetch("/api/news")
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (payload) {
-        var fleet = payload && payload.fleet;
-        if (!fleet || !Array.isArray(fleet.units)) return;
-        var units = fleet.units.slice().sort(function (a, b) { return a.power - b.power || a.unit.localeCompare(b.unit); });
-        var offline = units.filter(function (u) { return u.power === 0; }).length;
-        var reduced = units.filter(function (u) { return u.power > 0 && u.power < 100; }).length;
-        var set = function (key, value) {
-          var el = document.querySelector('[data-stat="' + key + '"]');
-          if (el) el.textContent = value;
-        };
-        set("total", units.length);
-        set("offline", offline);
-        set("reduced", reduced);
-        set("full", units.length - offline - reduced);
-        var date = document.querySelector("[data-report-date]");
-        if (date && fleet.reportDate) date.textContent = "NRC report for " + fleet.reportDate;
-        fleetTable.querySelector("tbody").innerHTML = units.map(function (u) {
-          var state = u.power === 0 ? '<span class="pill down">Offline</span>'
-            : u.power < 100 ? '<span class="pill" style="color:var(--gold)">Reduced</span>'
-            : '<span class="pill up">Full power</span>';
-          return "<tr><td>" + escapeHtml(u.unit) + "</td>" +
-            '<td class="num"><span class="bar"><i style="width:' + Math.max(0, Math.min(100, u.power)) + '%"></i></span>' + u.power + "%</td>" +
-            "<td>" + state + "</td></tr>";
-        }).join("");
-      })
-      .catch(function () {});
-  }
+    function hide() { chart.classList.remove("is-on"); }
+    function track(event) {
+      var box = svg.getBoundingClientRect();
+      show(Math.floor(((event.clientX - box.left) / box.width * data.width - data.left) / data.step));
+    }
+    chart.addEventListener("pointermove", track);
+    chart.addEventListener("pointerdown", track);
+    chart.addEventListener("pointerleave", hide);
+    chart.addEventListener("focus", function () { if (!chart.classList.contains("is-on")) show(current); });
+    chart.addEventListener("blur", hide);
+    chart.addEventListener("keydown", function (event) {
+      var move = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (!move) return;
+      event.preventDefault();
+      show(current + move);
+    });
+  });
 })();
 
 // Newsletter sign-up form on each guide page.

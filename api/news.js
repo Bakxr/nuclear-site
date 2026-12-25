@@ -2,8 +2,13 @@ import { ensureAllowedOrigin } from "./_lib/http.js";
 import { getLiveNewsPayload } from "./_lib/newsFeed.js";
 import { fetchUraniumPrice } from "./_lib/uranium.js";
 import { fetchNrcFleetStatus } from "./_lib/nrcFleet.js";
+import { sendOutagesPage } from "./_lib/searchPages/outages.js";
 
 export default async function handler(req, res) {
+  // /reactor-outages and /reactor-outages/<plant> (vercel.json rewrites). They
+  // share this function because the Hobby plan caps a deployment at 12.
+  if (req.query?.view === "outages") return sendOutagesPage(req, res, String(req.query.plant || ""));
+
   if (!ensureAllowedOrigin(req, res, ["GET", "OPTIONS"])) return;
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
 

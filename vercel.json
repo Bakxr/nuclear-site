@@ -4,12 +4,16 @@
   "installCommand": "npm ci",
   "rewrites": [
     {
-      "source": "/terminal",
-      "destination": "/"
+      "source": "/uranium-stocks",
+      "destination": "/api/market/quotes?view=stocks"
     },
     {
-      "source": "/learn",
-      "destination": "/"
+      "source": "/reactor-outages",
+      "destination": "/api/news?view=outages"
+    },
+    {
+      "source": "/reactor-outages/:plant",
+      "destination": "/api/news?view=outages&plant=:plant"
     },
     {
       "source": "/api/social/post",
