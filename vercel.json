@@ -16,6 +16,14 @@
       "destination": "/api/news?view=outages&plant=:plant"
     },
     {
+      "source": "/share/:page",
+      "destination": "/api/social/card?view=share&page=:page"
+    },
+    {
+      "source": "/share/:page/:plant",
+      "destination": "/api/social/card?view=share&page=:page&plant=:plant"
+    },
+    {
       "source": "/api/social/post",
       "destination": "/api/social/card?view=post"
     }

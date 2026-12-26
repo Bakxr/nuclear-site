@@ -4,7 +4,13 @@ import SignupReceipt from "./SignupReceipt.jsx";
 // The one-line offer under the site nav: what the Sunday email is, and a form.
 // Shown until someone signs up on this device; right after they do, it turns
 // into the "check your inbox" note so the next step is where they are looking.
-export default function SignupBand({ newsletter }) {
+// `surface` names the form in useNewsletter and in the sign-up records.
+export default function SignupBand({
+  newsletter,
+  surface = "hero",
+  title = "The week in nuclear, every Sunday",
+  text = "A free five-minute email: top stories, the uranium price and the biggest stock moves.",
+}) {
   if (newsletter.isSubscribed && !newsletter.justSubscribed) return null;
 
   return (
@@ -13,12 +19,12 @@ export default function SignupBand({ newsletter }) {
         {newsletter.justSubscribed ? <SignupReceipt newsletter={newsletter} /> : (
           <>
             <div className="np-band-copy">
-              <strong>The week in nuclear, every Sunday</strong>
-              <span>A free five-minute email: top stories, the uranium price and the biggest stock moves.</span>
+              <strong>{title}</strong>
+              <span>{text}</span>
             </div>
             <NewsletterCapture
-              surface="hero"
-              form={newsletter.forms.hero}
+              surface={surface}
+              form={newsletter.forms[surface]}
               onEmailChange={newsletter.handleEmailChange}
               onWebsiteChange={newsletter.handleWebsiteChange}
               onSubmit={newsletter.handleSubscribe}

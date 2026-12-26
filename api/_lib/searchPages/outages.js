@@ -80,6 +80,21 @@ function unavailablePage({ slug = "reactor-outages", path, parent, title, h1 }) 
   });
 }
 
+/** Operating units with today's state, and how many were at 0% each day. */
+export function fleetSummary(history) {
+  const all = describeUnits(history);
+  const units = all.filter((u) => u.state !== "restart");
+  return {
+    all,
+    units,
+    offline: units.filter((u) => u.state === "offline").sort((a, b) => b.current.days - a.current.days || a.unit.localeCompare(b.unit)),
+    offlineByDay: history.dates.map((_, i) => units.filter((u) => u.values[i] === 0).length),
+  };
+}
+
+/** The NRC history, or today's report alone when the yearly files fail. */
+export const loadFleet = async () => await fetchNrcFleetHistory() || historyFromStatus(await fetchNrcFleetStatus());
+
 /** What moved between the last two reports. */
 function changesSection(units, dates) {
   const moved = units.filter((u) => u.previous != null && u.previous !== u.power);
@@ -100,11 +115,9 @@ function changesSection(units, dates) {
 export function renderOutagesPage(history) {
   const { dates } = history;
   const latest = dates.at(-1);
-  const all = describeUnits(history);
+  const { all, units, offline, offlineByDay } = fleetSummary(history);
   const waiting = all.filter((u) => u.state === "restart");
-  const units = all.filter((u) => u.state !== "restart");
   const by = (state) => units.filter((u) => u.state === state);
-  const offline = by("offline").sort((a, b) => b.current.days - a.current.days || a.unit.localeCompare(b.unit));
   const reduced = by("reduced").sort((a, b) => a.power - b.power);
   const full = by("full");
   const date = formatDate(latest);
@@ -118,7 +131,6 @@ export function renderOutagesPage(history) {
     ? `${offline.length} of ${units.length} operating US reactors are offline, including ${joinNames(names.slice(0, 3))}.`
     : answer;
 
-  const offlineByDay = dates.map((_, i) => units.filter((u) => u.values[i] === 0).length);
   const peak = Math.max(...offlineByDay);
   const max = Math.max(5, Math.ceil(peak / 5) * 5);
   const tickStep = max > 15 ? 10 : 5;
@@ -175,6 +187,11 @@ export function renderOutagesPage(history) {
   return layout({
     slug: "reactor-outages",
     crumb: "Reactor outages",
+    offer: {
+      title: "Follow what happens next",
+      text: "Reactor news, the uranium price and the week's biggest stock moves, in one free five-minute email every Sunday.",
+    },
+    share: { version: latest, alt: `${metaAnswer} NRC report for ${date}.` },
     title: "Nuclear Reactor Outages Today: US Plants Offline | Nuclear Pulse",
     description: `${metaAnswer} ${reduced.length ? `${reduced.length} more at reduced power. ` : ""}NRC report for ${date}, updated daily.`,
     h1: `US nuclear reactor <em>outages</em> today`,
@@ -269,6 +286,11 @@ export function renderPlantPage(plant, history) {
     path: `reactor-outages/${plant.slug}`,
     parent: PARENT,
     crumb: plant.name,
+    offer: {
+      title: `Keep up with nuclear beyond ${plant.name}`,
+      text: "Reactor news, the uranium price and the week's biggest stock moves, in one free five-minute email every Sunday.",
+    },
+    share: { version: latest, alt: `${answer} NRC report for ${date}.` },
     title: `${plant.name} Nuclear Plant Status Today and Outages | Nuclear Pulse`,
     description: `${answer} NRC report for ${date}${dates.length > 1 ? ", with daily power output and outages over the past year" : ""}.`,
     h1: `${esc(plant.name)} nuclear plant <em>status</em>`,
@@ -292,6 +314,7 @@ function notFoundPage() {
     title: "Plant not found | Nuclear Pulse",
     description: "This page does not exist.",
     noindex: true,
+    offer: null,
     h1: "We don't have that plant",
     body: { intro: `<p><a href="/reactor-outages">See every US reactor's status today</a></p>`, main: "" },
   });
@@ -301,7 +324,7 @@ export async function sendOutagesPage(req, res, slug = "") {
   const plant = slug ? plantBySlug(slug) : null;
   if (slug && !plant) return sendPage(req, res, { html: notFoundPage(), status: 404 });
 
-  const history = await fetchNrcFleetHistory() || historyFromStatus(await fetchNrcFleetStatus());
+  const history = await loadFleet();
   const html = history && (plant ? renderPlantPage(plant, history) : renderOutagesPage(history));
   if (html) return sendPage(req, res, { html });
 

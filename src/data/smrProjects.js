@@ -20,6 +20,13 @@ export const SMR_PROJECTS = [
   { name: "ThorCon MSR", company: "ThorCon", country: "Indonesia", capacity: 500, type: "MSR", status: "Design", year: 2031, desc: "Molten salt reactor proposed for Kelasa Island. Indonesia's regulator approved the site evaluation plan in July 2025; site and design approvals are still needed. The date is the company's own target." },
 ];
 
+export const SMR_STAGE_NAMES = {
+  Operational: "Operating",
+  Construction: "Under construction",
+  Licensed: "Approved, not yet being built",
+  Licensing: "In licensing",
+  Design: "Design stage",
+};
 export const SMR_STATUS_ORDER = ["Operational", "Construction", "Licensed", "Licensing", "Design"];
 
 // Furthest along first, then by date, with undated projects last in each group.

@@ -14,6 +14,8 @@ export const PAGE_META = {
     path: "/learn",
     title: "How Nuclear Reactors Work: Types, 3D Models, History | Nuclear Pulse",
     description: "The main reactor designs explained with cutaway 3D models, how much electricity each country gets from nuclear power, and a timeline of nuclear history.",
+    // Drawn by api/_lib/shareCards.js. Raise v when the drawing or its figures change.
+    shareImage: { path: "/share/learn?v=1", alt: "How the world's nuclear reactors work: the main designs and how many of each are operating." },
   },
   terminal: {
     path: "/terminal",

@@ -7,7 +7,7 @@ const POPUP_DISMISSED_KEY = "np-newsletter-popup-dismissed";
 const POPUP_SNOOZE_KEY = "np-newsletter-popup-snoozed-until";
 const POPUP_SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
 const FORM_DEFAULT = { email: "", website: "", status: "idle", error: "" };
-const SURFACES = ["hero", "preview", "popup"];
+const SURFACES = ["hero", "preview", "popup", "learn"];
 
 function storageGet(storage, key) {
   try {
@@ -42,7 +42,7 @@ function allSurfaces(patch, prev) {
 }
 
 // Newsletter sign-up state shared by every form on the page (the band under
-// the nav, the email preview, the popup): one success marks them all done.
+// the nav or on Learn, the email preview, the popup): one success marks them all done.
 // `justSubscribed` is true from a success until the page is reloaded, while
 // the reader still has to confirm; `isSubscribed` is remembered on the device. Also owns the popup's
 // trigger rules (60s on the page, or exit intent on desktop; at most once per

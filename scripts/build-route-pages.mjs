@@ -27,18 +27,26 @@ function swap(html, pattern, replacement) {
 }
 
 export function routePage(html, view) {
-  const { path, title, description } = PAGE_META[view];
+  const { path, title, description, shareImage } = PAGE_META[view];
   const url = `${SITE_URL}${path}`;
+  // The site name is its own tag, so it isn't repeated in the shared headline.
+  const shareTitle = title.replace(/ \| Nuclear Pulse$/, "");
   const content = (key, attr, value) => [new RegExp(`<meta ${attr}="${key}" content="[^"]*" ?/?>`), `<meta ${attr}="${key}" content="${esc(value)}" />`];
   const swaps = [
     [/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`],
     [/<link rel="canonical" href="[^"]*" ?\/?>/, `<link rel="canonical" href="${url}" />`],
     content("description", "name", description),
-    content("og:title", "property", title),
+    content("og:title", "property", shareTitle),
     content("og:description", "property", description),
     content("og:url", "property", url),
-    content("twitter:title", "name", title),
+    content("twitter:title", "name", shareTitle),
     content("twitter:description", "name", description),
+    ...(shareImage ? [
+      content("og:image", "property", `${SITE_URL}${shareImage.path}`),
+      content("og:image:alt", "property", shareImage.alt),
+      content("twitter:image", "name", `${SITE_URL}${shareImage.path}`),
+      content("twitter:image:alt", "name", shareImage.alt),
+    ] : []),
     [/<div id="root"><\/div>/, `<div id="root"></div>\n    <noscript>${NOSCRIPT[view]()}${LINKS}</noscript>`],
   ];
   return swaps.reduce((out, [pattern, replacement]) => swap(out, pattern, replacement), html);

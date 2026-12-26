@@ -57,6 +57,17 @@ describe("newsletter sign-up", () => {
     await waitFor(() => expect(band().getByLabelText("Email address")).toBeInTheDocument());
   });
 
+  it("signs up from Learn under its own name", async () => {
+    window.npAttribution = (surface) => ({ surface });
+    function Learn() { return <SignupBand newsletter={useNewsletter()} surface="learn" title="Now follow it" />; }
+    render(<Learn />);
+    expect(band().getByText("Now follow it")).toBeInTheDocument();
+    await userEvent.type(band().getByLabelText("Email address"), "reader@example.com{Enter}");
+    await band().findByText(/We sent a link/);
+    expect(JSON.parse(globalThis.fetch.mock.calls[0][1].body).attribution).toEqual({ surface: "learn" });
+    delete window.npAttribution;
+  });
+
   it("previews the email with live stories and prices, and nothing without them", () => {
     const { unmount } = render(<Page />);
     const preview = within(screen.getByRole("group", { name: "Preview of the Sunday email" }));

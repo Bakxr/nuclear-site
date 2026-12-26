@@ -145,6 +145,15 @@ describe('/reactor-outages', () => {
     }
   });
 
+  it('offers the newsletter by name on each page, and a preview image with its own address', async () => {
+    const { body } = await get(news, { view: 'outages', plant: 'salem' });
+    expect(body).toContain('Keep up with nuclear beyond Salem');
+    expect(body.match(/data-signup="/g)).toHaveLength(2);
+    expect(body).toContain('content="https://thenuclearpulse.com/share/reactor-outages/salem?v=2026-12-23"');
+    expect(body).toContain('<meta property="og:title" content="Salem Nuclear Plant Status Today and Outages" />');
+    expect((await get(news, { view: 'outages', plant: 'nope' })).body).not.toContain('data-signup');
+  });
+
   it('says so, uncached, when the NRC data is unavailable', async () => {
     fetchNrcFleetHistory.mockResolvedValue(null);
     fetchNrcFleetStatus.mockResolvedValue(null);
@@ -200,6 +209,7 @@ describe('static output', () => {
     expect(html).toContain(`<link rel="canonical" href="https://thenuclearpulse.com/${view}" />`);
     expect(html).not.toContain(PAGE_META.home.description);
     expect(html).toContain('<noscript><h1>');
+    expect(html.includes('content="https://thenuclearpulse.com/share/learn?v=1"')).toBe(view === 'learn');
   });
 
   it('keeps the home page tags in step with the shared copy', () => {

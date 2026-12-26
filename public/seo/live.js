@@ -106,43 +106,96 @@
   });
 })();
 
-// Newsletter sign-up form on each guide page.
+// Newsletter sign-up forms. One sign-up settles every form on the page: the
+// one used says what to do next, the others go away.
 (function () {
-  var form = document.querySelector("[data-signup]");
-  if (!form) return;
-  var msg = form.querySelector(".signup-msg");
-  var button = form.querySelector("button");
-  function show(text, kind) {
+  var KEY = "np-newsletter-subscribed";
+  var forms = Array.prototype.slice.call(document.querySelectorAll("[data-signup]"));
+  if (!forms.length) return;
+
+  function remember(on) {
+    try {
+      if (on) window.localStorage.setItem(KEY, "1");
+      else window.localStorage.removeItem(KEY);
+    } catch { /* private mode */ }
+  }
+  function show(form, text, kind) {
+    var msg = form.querySelector(".signup-msg");
     msg.textContent = text;
     msg.className = "signup-msg " + kind;
+    if (kind === "err") form.elements.email.setAttribute("aria-invalid", "true");
+    else form.elements.email.removeAttribute("aria-invalid");
   }
-  form.addEventListener("submit", function (event) {
-    event.preventDefault();
-    var email = form.email.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      show("Please enter a valid email address.", "err");
-      return;
-    }
-    button.disabled = true;
-    show("", "");
-    var attribution = window.npAttribution ? window.npAttribution(form.getAttribute("data-signup")) : null;
-    fetch("/api/subscribe", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email, website: form.website.value, attribution: attribution }),
-    })
-      .then(function (res) {
-        return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, data: data }; });
+  function startOver(focusForm) {
+    remember(false);
+    forms.forEach(function (form) {
+      form.querySelector(".signup-row").hidden = false;
+      form.querySelector("button[type=submit]").disabled = false;
+      form.elements.email.value = "";
+      show(form, "", "");
+      var block = form.closest("[data-signup-block]");
+      if (block) block.hidden = false;
+    });
+    focusForm.elements.email.focus();
+  }
+  // Swaps a form for a note, with a way back from a mistyped address.
+  function settle(form, text, again) {
+    form.querySelector(".signup-row").hidden = true;
+    show(form, text + " ", "ok");
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "link";
+    button.textContent = again;
+    button.addEventListener("click", function () { startOver(form); });
+    form.querySelector(".signup-msg").appendChild(button);
+  }
+  function settleOthers(used) {
+    forms.forEach(function (form) {
+      if (form === used) return;
+      var block = form.closest("[data-signup-block]");
+      if (block) block.hidden = true;
+      else settle(form, "You signed up on this device. Never got the confirmation email?", "Sign up again");
+    });
+  }
+
+  var already = false;
+  try { already = window.localStorage.getItem(KEY) === "1"; } catch { /* private mode */ }
+  if (already) settleOthers(null);
+
+  forms.forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var button = form.querySelector("button[type=submit]");
+      if (button.disabled) return;
+      var email = form.elements.email.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        show(form, "Please enter a valid email address.", "err");
+        form.elements.email.focus();
+        return;
+      }
+      button.disabled = true;
+      show(form, "", "");
+      var attribution = window.npAttribution ? window.npAttribution(form.getAttribute("data-signup")) : null;
+      fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, website: form.elements.website.value, attribution: attribution }),
       })
-      .then(function (result) {
-        if (!result.ok) throw new Error(result.data.error || "Something went wrong. Please try again.");
-        try { window.localStorage.setItem("np-newsletter-subscribed", "1"); } catch { /* private mode */ }
-        form.querySelector(".signup-row").remove();
-        show("Almost there. Check your inbox and click the link to confirm.", "ok");
-      })
-      .catch(function (err) {
-        button.disabled = false;
-        show(err.message || "Could not connect. Please try again.", "err");
-      });
+        .then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            return res.ok ? "" : data.error || "Something went wrong. Please try again.";
+          });
+        }, function () { return "Could not connect. Please try again."; })
+        .then(function (error) {
+          button.disabled = false;
+          if (error) {
+            show(form, error, "err");
+            return;
+          }
+          remember(true);
+          settle(form, "One more step: we sent a link to " + email + ". Click it and your first briefing arrives on Sunday. If it isn't there in a minute, check spam.", "Use a different email");
+          settleOthers(form);
+        });
+    });
   });
 })();

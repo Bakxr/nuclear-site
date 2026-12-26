@@ -49,7 +49,7 @@ export default defineConfig({
         // Reloads open tabs once when a new build replaces an old one (see the file).
         importScripts: ['/sw-reload.js'],
         // Static pages (legal, SEO guides) must load from the server, not the SPA shell.
-        navigateFallbackDenylist: [/^\/api\//, /^\/legal\//, /^\/uranium-stocks/, /^\/smr-tracker/, /^\/reactor-outages/],
+        navigateFallbackDenylist: [/^\/api\//, /^\/legal\//, /^\/uranium-stocks/, /^\/smr-tracker/, /^\/reactor-outages/, /^\/share\//],
         runtimeCaching: [
           {
             // Google Fonts stylesheet
