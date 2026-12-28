@@ -29,6 +29,7 @@ const PRO_MODULES = [
 const PRO_PLANS = [
   {
     name: "Monthly",
+    plan: "month",
     price: "$19",
     cadence: "/month",
     detail: "Flexible access for active readers, operators, and investors.",
@@ -36,6 +37,7 @@ const PRO_PLANS = [
   },
   {
     name: "Annual",
+    plan: "year",
     price: "$190",
     cadence: "/year",
     detail: "Two months free for readers who expect to live in the feed.",
@@ -123,14 +125,14 @@ export default function ProSection({ isMobileViewport, onOpenTerminal, preview =
             <div style={{ fontFamily: "var(--np-font-display)", fontSize: 22, color: "var(--np-text)", lineHeight: 1.2 }}>
               Try it free for 7 days
             </div>
-            <div style={{ fontSize: 13, color: "var(--np-text-muted)", marginTop: 6 }}>Then pick a plan. Cancel anytime.</div>
+            <div style={{ fontSize: 13, color: "var(--np-text-muted)", marginTop: 6 }}>Pick a plan. Cancel before the 7 days are up and you pay nothing.</div>
 
             <div style={{ display: "grid", gap: 10, marginTop: 18 }}>
               {PRO_PLANS.map((plan) => (
                 <button
                   key={plan.name}
                   type="button"
-                  onClick={onOpenTerminal}
+                  onClick={() => onOpenTerminal(plan.plan)}
                   style={{
                     cursor: "pointer",
                     textAlign: "left",
@@ -162,7 +164,7 @@ export default function ProSection({ isMobileViewport, onOpenTerminal, preview =
 
             <button
               type="button"
-              onClick={onOpenTerminal}
+              onClick={() => onOpenTerminal()}
               style={{
                 width: "100%",
                 marginTop: 16,
@@ -180,7 +182,7 @@ export default function ProSection({ isMobileViewport, onOpenTerminal, preview =
               Start 7-day free trial
             </button>
             <div style={{ fontSize: 12, color: "var(--np-text-faint)", marginTop: 10, textAlign: "center" }}>
-              Secure Stripe checkout · No charge for 7 days
+              Card needed at checkout · Not charged for 7 days
             </div>
           </div>
         </div>

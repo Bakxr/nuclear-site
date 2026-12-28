@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createCheckoutSession, createPortalSession } from "../../services/billingAPI.js";
-import { STOCKS_BASE } from "../../data/constants.js";
+import { friendlyCodeError } from "./accountStatus.js";
 import { useTerminalAccess } from "./context.jsx";
 import "../terminal/shell/terminal.css";
 import "./access.css";
 
 // Mirrors TRIAL_DAYS in api/_lib/billing.js; the server decides eligibility.
 const TRIAL_DAYS = 7;
+
+const PLAN_KEY = "np-plan";
 
 const SYNC_INTERVAL_MS = 2000;
 const SYNC_ATTEMPTS = 15;
@@ -35,17 +37,37 @@ function getQueryState() {
   };
 }
 
+// The plan picked on the home page (?plan=), else the one last picked here, so
+// backing out of Stripe or reloading doesn't switch someone to the dearer plan.
+function getInitialInterval() {
+  const valid = (value) => PLAN_OPTIONS.some((option) => option.interval === value);
+  const asked = new URLSearchParams(window.location.search).get("plan");
+  if (valid(asked)) {
+    rememberPlan(asked);
+    return asked;
+  }
+  try {
+    const saved = window.sessionStorage.getItem(PLAN_KEY);
+    if (valid(saved)) return saved;
+  } catch {
+    // storage unavailable: use the default
+  }
+  return "year";
+}
+
+function rememberPlan(interval) {
+  try {
+    window.sessionStorage.setItem(PLAN_KEY, interval);
+  } catch {
+    // storage unavailable: the choice still holds until the page is left
+  }
+}
+
 function formatPeriodEnd(value) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-}
-
-function friendlyCodeError(error) {
-  const message = error?.message || "";
-  if (/expired|invalid/i.test(message)) return "That code is wrong or has expired. Check it, or tap Resend code for a new one.";
-  return message || "That code could not be verified.";
 }
 
 function buildStatusNotice({ checkout, billing, membership, syncSlow }) {
@@ -67,39 +89,20 @@ function buildStatusNotice({ checkout, billing, membership, syncSlow }) {
   return null;
 }
 
-// Illustrative miniature of the workspace (no live data behind it).
+// A real screenshot of the Overview desk (retake it when the terminal's look changes).
 function ProductPreview() {
-  const tickers = STOCKS_BASE.slice(0, 9).map((stock) => stock.ticker);
-  const spark = "M0 18 L8 15 L16 16 L24 11 L32 12 L40 8 L48 10 L56 5 L64 7 L72 3";
   return (
-    <figure className="npa-preview" aria-label="Illustration of the terminal workspace">
-      <div className="npa-preview-frame" aria-hidden="true">
-        <div className="npa-pv-top">
-          <span className="npa-pv-brand" />
-          {["Overview", "Markets", "Fleet", "Regulatory", "Wire"].map((tab, i) => (
-            <span key={tab} className={`npa-pv-tab${i === 0 ? " is-on" : ""}`}>{tab}</span>
-          ))}
-        </div>
-        <div className="npa-pv-tape">
-          {tickers.map((t, i) => <span key={t}><b>{t}</b><i className={i % 3 === 1 ? "down" : "up"} /></span>)}
-        </div>
-        <div className="npa-pv-kpis">{Array.from({ length: 5 }, (_, i) => <span key={i}><i /><b /></span>)}</div>
-        <div className="npa-pv-grid">
-          <div className="npa-pv-panel">
-            {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className="npa-pv-row">
-                <b>{tickers[i]}</b>
-                <svg viewBox="0 0 72 20" width="64" height="18"><path d={spark} fill="none" stroke={i % 3 === 1 ? "#f87171" : "#4ade80"} strokeWidth="1.4" transform={i % 2 ? "scale(1,-1) translate(0,-20)" : undefined} /></svg>
-              </div>
-            ))}
-          </div>
-          <div className="npa-pv-panel npa-pv-globe"><span /></div>
-          <div className="npa-pv-panel">
-            {Array.from({ length: 5 }, (_, i) => <div key={i} className="npa-pv-line"><i /><b style={{ width: `${88 - i * 9}%` }} /></div>)}
-          </div>
-        </div>
-      </div>
-      <figcaption>The workspace: five desks, a live tape, and an inspector for any company, plant or filing.</figcaption>
+    <figure className="npa-preview">
+      <picture>
+        <source media="(max-width: 640px)" srcSet="/images/terminal-overview-phone.webp" width="780" height="1080" />
+        <img
+          src="/images/terminal-overview.webp"
+          width="1800"
+          height="1005"
+          alt="The terminal's Overview desk: uranium price, US reactor output and event odds above a table of nuclear stocks and a globe of the world's reactors"
+        />
+      </picture>
+      <figcaption>The Overview desk, with real figures from December 28, 2026.</figcaption>
     </figure>
   );
 }
@@ -119,7 +122,7 @@ export default function TerminalAccessPage({ onExitTerminal }) {
     verifyOtp,
   } = useTerminalAccess();
 
-  const [selectedInterval, setSelectedInterval] = useState("year");
+  const [selectedInterval, setSelectedInterval] = useState(getInitialInterval);
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -165,6 +168,11 @@ export default function TerminalAccessPage({ onExitTerminal }) {
     setSyncSlow(false);
   }
 
+  function handlePickPlan(interval) {
+    setSelectedInterval(interval);
+    rememberPlan(interval);
+  }
+
   async function handleSendCode(event) {
     event?.preventDefault();
     setErrorMessage("");
@@ -180,7 +188,7 @@ export default function TerminalAccessPage({ onExitTerminal }) {
       const normalisedEmail = await sendOtp(email);
       setEmail(normalisedEmail);
       setOtpSent(true);
-      setSuccessMessage(`A login code was sent to ${normalisedEmail}.`);
+      setSuccessMessage(`A login code was sent to ${normalisedEmail}. It can take a minute. If you don't see it, check spam.`);
     } catch (error) {
       setErrorMessage(error.message || "Could not send the login code.");
     } finally {
@@ -289,6 +297,8 @@ export default function TerminalAccessPage({ onExitTerminal }) {
         </section>
 
         <section className="npa-details">
+          <ProductPreview />
+
           <ul className="npa-features">
             {FEATURES.map((feature) => (
               <li key={feature.title}>
@@ -300,8 +310,6 @@ export default function TerminalAccessPage({ onExitTerminal }) {
               </li>
             ))}
           </ul>
-
-          <ProductPreview />
         </section>
 
         <aside className="npa-card" aria-label="Subscribe">
@@ -321,7 +329,7 @@ export default function TerminalAccessPage({ onExitTerminal }) {
                     type="button"
                     role="radio"
                     aria-checked={selectedInterval === option.interval}
-                    onClick={() => setSelectedInterval(option.interval)}
+                    onClick={() => handlePickPlan(option.interval)}
                   >
                     {option.name}
                     {option.badge ? <span className="npa-badge">{option.badge}</span> : null}
@@ -354,13 +362,13 @@ export default function TerminalAccessPage({ onExitTerminal }) {
           {!user ? (
             <form className="npa-form" onSubmit={otpSent ? handleVerifyCode : handleSendCode}>
               <label className="npa-field">
-                <span>Work email</span>
+                <span>Email</span>
                 <input
                   type="email"
                   autoComplete="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@company.com"
+                  placeholder="you@example.com"
                   disabled={authBusy || otpSent}
                   required
                 />
@@ -421,7 +429,7 @@ export default function TerminalAccessPage({ onExitTerminal }) {
           )}
 
           <ul className="npa-assure">
-            {trialEligible ? <li>Cancel within {TRIAL_DAYS} days and you won't be charged</li> : null}
+            {trialEligible ? <li>Card needed. Cancel within {TRIAL_DAYS} days and pay nothing</li> : null}
             <li>Secure payment by Stripe</li>
             <li>Cancel anytime from the billing portal</li>
             <li>Access follows your email across devices</li>

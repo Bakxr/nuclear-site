@@ -63,3 +63,9 @@ export function getAccountStatusMeta({ accessState, isConfigured, membershipLoad
     accent: "var(--np-accent)",
   };
 }
+
+export function friendlyCodeError(error) {
+  const message = error?.message || "";
+  if (/expired|invalid/i.test(message)) return "That code is wrong or has expired. Check it, or tap Resend code for a new one.";
+  return message || "That code could not be verified.";
+}

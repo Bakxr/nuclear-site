@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collapseMarketSeries, formatProbability, isExpiredMarket, marketTopicKey } from './marketTopic.js';
+import { collapseMarketSeries, compareMarkets, formatProbability, isExpiredMarket, marketTopicKey } from './marketTopic.js';
 
 const NOW = Date.parse('2026-09-26T12:00:00Z');
 
@@ -44,5 +44,17 @@ describe('formatProbability', () => {
     expect(formatProbability(0.999)).toBe('>99%');
     expect(formatProbability(0)).toBe('0%');
     expect(formatProbability(undefined)).toBe('—');
+  });
+});
+
+describe('compareMarkets', () => {
+  it('puts questions still in play above bigger markets that are all but decided', () => {
+    const rows = [
+      { id: 'decided', yesPrice: 0.001, volume: 5_000_000 },
+      { id: 'small', yesPrice: 0.4, volume: 1_000 },
+      { id: 'certain', yesPrice: 0.995, volume: 9_000_000 },
+      { id: 'big', yesPrice: 0.7, volume: 50_000 },
+    ];
+    expect(rows.sort(compareMarkets).map((row) => row.id)).toEqual(['big', 'small', 'certain', 'decided']);
   });
 });

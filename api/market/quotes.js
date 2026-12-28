@@ -5,7 +5,7 @@ import { fetchPredictionMarkets } from "../_lib/predictionMarkets.js";
 import { fetchPriceHistories, toChartHistory } from "../_lib/priceHistory.js";
 import { sendStocksPage } from "../_lib/searchPages/stocks.js";
 import { FEATURED_STOCKS, STOCKS_BASE } from "../../src/data/constants.js";
-import { marketTopicKey } from "../../src/features/terminal/marketTopic.js";
+import { isOpenQuestion, marketTopicKey } from "../../src/features/terminal/marketTopic.js";
 
 const MAX_SYMBOLS = 20;
 const ALLOWED_TICKERS = new Set(STOCKS_BASE.map((stock) => stock.ticker.toUpperCase()));
@@ -31,8 +31,10 @@ export default async function handler(req, res) {
     try {
       const markets = await fetchPredictionMarkets();
       const seenTopics = new Set();
-      const teaser = markets
-        .filter((market) => Number.isFinite(market.yesPrice))
+      const priced = markets.filter((market) => Number.isFinite(market.yesPrice));
+      const open = priced.filter(isOpenQuestion);
+      // Show questions still in play; fall back to all of them when few are.
+      const teaser = (open.length >= 3 ? open : priced)
         .filter((market) => {
           const key = marketTopicKey(market.question) || market.id;
           if (seenTopics.has(key)) return false;

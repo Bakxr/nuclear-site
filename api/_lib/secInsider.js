@@ -1,7 +1,7 @@
 import { readTerminalCache, writeTerminalCache } from "./terminalStore.js";
 import { getSubmissions, getTickerMap, mapWithConcurrency, normalizeTicker, secFetch, secFilers } from "./secClient.js";
 
-const CACHE_KEY = "sec_insider_form4_v4";
+const CACHE_KEY = "sec_insider_form4_v5";
 const CACHE_TTL_MS = 4 * 60 * 60 * 1000;
 const FILING_CACHE_KEY = "sec_insider_form4_doc_v1";
 const FILING_TTL_MS = 4 * 60 * 60 * 1000;
@@ -80,7 +80,8 @@ export function parseForm4Xml(xml, { ticker, url } = {}) {
   let m;
   while ((m = txBlockRe.exec(xml)) !== null) {
     const block = m[1];
-    const date = pickValue(block, "transactionDate");
+    // Some filers add a time zone ("2026-12-17-05:00"), which no date parser accepts.
+    const date = pickValue(block, "transactionDate").slice(0, 10);
     const shares = Number(pickValue(block, "transactionShares")) || 0;
     const price = Number(pickValue(block, "transactionPricePerShare")) || 0;
     const direction = pickValue(block, "transactionAcquiredDisposedCode").toUpperCase();
@@ -122,6 +123,7 @@ function collectForm4Filings(submissions, ticker) {
     out.push({
       ticker,
       accession,
+      amended: recent.form[i] === "4/A",
       filingDate: date,
       url: buildDocUrl(submissions?.cik, accession, primaryDoc),
       xmlUrl: buildDocUrl(submissions?.cik, accession, rawDoc),
@@ -137,13 +139,24 @@ async function fetchAndParseDoc(filing) {
   if (cached && Date.now() - cached.at < FILING_TTL_MS) return cached.rows;
   try {
     const xml = await secFetch(docUrl, { accept: "application/xml,text/xml,*/*" });
-    const rows = parseForm4Xml(xml, { ticker: filing.ticker, url: filing.url });
+    const rows = parseForm4Xml(xml, { ticker: filing.ticker, url: filing.url })
+      .map((row) => (filing.amended ? { ...row, amended: true } : row));
     inMemory.docs.set(docUrl, { rows, at: Date.now() });
     return rows;
   } catch (error) {
     console.warn(`[sec/insider] doc fetch failed for ${filing.url}:`, error?.message || error);
     return [];
   }
+}
+
+/**
+ * A 4/A corrects an earlier Form 4, often by changing the code (a "buy" that was
+ * really an option exercise). Keep the correction and drop the row it replaces.
+ */
+export function dropAmendedOriginals(rows) {
+  const key = (row) => `${row.ticker}|${row.filer}|${row.date}|${row.shares}`;
+  const corrected = new Set(rows.filter((row) => row.amended).map(key));
+  return rows.filter((row) => row.amended || !corrected.has(key(row)));
 }
 
 /**
@@ -188,7 +201,7 @@ export async function fetchInsiderForm4(stocks = []) {
     all.push(...(await fetchAndParseDoc(filing)));
   }
 
-  const sorted = all
+  const sorted = dropAmendedOriginals(all)
     .filter((row) => row.date)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, MAX_TOTAL)

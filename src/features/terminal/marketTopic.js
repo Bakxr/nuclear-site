@@ -30,6 +30,17 @@ export function isExpiredMarket(market, now = Date.now()) {
   return Number.isFinite(end) && end < now;
 }
 
+// Below 2% or above 98% the answer is all but known.
+export function isOpenQuestion(market) {
+  return Number.isFinite(market?.yesPrice) && market.yesPrice >= 0.02 && market.yesPrice <= 0.98;
+}
+
+// Questions still in play first, then by volume. Otherwise big markets that are
+// already decided fill the board just before their deadline.
+export function compareMarkets(a, b) {
+  return Number(isOpenQuestion(b)) - Number(isOpenQuestion(a)) || (b.volume || 0) - (a.volume || 0);
+}
+
 // Collapse deadline variants to one row per topic. Input order decides which
 // variant survives (callers pass volume-sorted rows), and the survivor carries
 // `seriesCount` plus the sibling deadlines for term-structure display.

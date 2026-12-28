@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseForm4Xml } from "./secInsider.js";
+import { dropAmendedOriginals, parseForm4Xml } from "./secInsider.js";
 
 const FORM4 = `<?xml version="1.0"?>
 <ownershipDocument>
@@ -66,5 +66,19 @@ describe("parseForm4Xml", () => {
   it("returns [] for empty input", () => {
     expect(parseForm4Xml("", {})).toEqual([]);
     expect(parseForm4Xml(null, {})).toEqual([]);
+  });
+});
+
+describe("filing quirks", () => {
+  it("drops the time zone some filers add to the date", () => {
+    const rows = parseForm4Xml(FORM4.replace("2026-05-01", "2026-05-01-05:00"), { ticker: "URG" });
+    expect(rows[0].date).toBe("2026-05-01");
+  });
+
+  it("replaces a row with its 4/A correction", () => {
+    const row = { ticker: "URG", filer: "Doe, Jane", date: "2026-12-17", shares: 22902 };
+    const other = { ...row, filer: "Roe, Sam", transactionCode: "P" };
+    expect(dropAmendedOriginals([{ ...row, transactionCode: "P" }, { ...row, transactionCode: "M", amended: true }, other]))
+      .toEqual([{ ...row, transactionCode: "M", amended: true }, other]);
   });
 });
