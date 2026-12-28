@@ -45,6 +45,8 @@ describe('TerminalAccessPage', () => {
     accessContext.verifyOtp.mockReset();
     createCheckoutSession.mockReset();
     createPortalSession.mockReset();
+    window.sessionStorage.clear();
+    window.history.replaceState({}, '', '/');
   });
 
   it('starts the email OTP flow', async () => {
@@ -53,7 +55,7 @@ describe('TerminalAccessPage', () => {
 
     render(<TerminalAccessPage onExitTerminal={vi.fn()} />);
 
-    await user.type(screen.getByLabelText(/Work email/i), 'Person@Example.com');
+    await user.type(screen.getByLabelText(/^Email$/i), 'Person@Example.com');
     await user.click(screen.getByRole('button', { name: /Continue with email/i }));
 
     expect(accessContext.sendOtp).toHaveBeenCalledWith('Person@Example.com');
@@ -97,6 +99,23 @@ describe('TerminalAccessPage', () => {
     await waitFor(() => {
       expect(createCheckoutSession).toHaveBeenCalledWith('month', 'jwt-token');
     });
+  });
+
+  it('opens on the plan picked on the home page, and keeps it after a cancelled checkout', () => {
+    window.history.replaceState({}, '', '/terminal?plan=month');
+    const first = render(<TerminalAccessPage onExitTerminal={vi.fn()} />);
+    expect(screen.getByRole('radio', { name: /Monthly/i })).toBeChecked();
+    first.unmount();
+
+    window.history.replaceState({}, '', '/terminal?checkout=cancelled');
+    render(<TerminalAccessPage onExitTerminal={vi.fn()} />);
+    expect(screen.getByRole('radio', { name: /Monthly/i })).toBeChecked();
+  });
+
+  it('starts on the annual plan when none was picked', () => {
+    window.history.replaceState({}, '', '/terminal?plan=lifetime');
+    render(<TerminalAccessPage onExitTerminal={vi.fn()} />);
+    expect(screen.getByRole('radio', { name: /Annual/i })).toBeChecked();
   });
 
   describe('after checkout', () => {

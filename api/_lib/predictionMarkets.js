@@ -1,7 +1,7 @@
 import { readTerminalCache, writeTerminalCache } from "./terminalStore.js";
-import { isExpiredMarket } from "../../src/features/terminal/marketTopic.js";
+import { compareMarkets, isExpiredMarket } from "../../src/features/terminal/marketTopic.js";
 
-const CACHE_KEY = "prediction_markets_v1";
+const CACHE_KEY = "prediction_markets_v2";
 const CACHE_TTL_MS = 30 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 10_000;
 
@@ -162,7 +162,7 @@ export async function fetchPredictionMarkets({ force = false } = {}) {
   const now = Date.now();
   const sorted = all
     .filter((market) => !isExpiredMarket(market, now))
-    .sort((a, b) => (b.volume || 0) - (a.volume || 0))
+    .sort(compareMarkets)
     .slice(0, MAX_TOTAL);
 
   await writeTerminalCache(CACHE_KEY, sorted);

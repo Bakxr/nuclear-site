@@ -84,7 +84,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px 28px;
-  margin: 36px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -114,80 +114,21 @@
   font-size: 11px;
 }
 
-/* ---------- Product preview illustration ---------- */
+/* ---------- Product screenshot ---------- */
 
-.npa-preview { margin: 44px 0 0; }
+.npa-preview { margin: 28px 0 40px; }
+.npa-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--np-rule);
+  border-radius: var(--np-r-sm);
+}
 .npa-preview figcaption {
   margin-top: 10px;
   font: 400 12px/1.5 var(--npt-sans);
   color: var(--np-terminal-subtle);
 }
-.npa-preview-frame {
-  /* The terminal's own dark palette, inside the light page. */
-  --np-terminal-panel: #17140f;
-  --np-terminal-text: #f5f0e8;
-  --np-terminal-subtle: #8b7d65;
-  --np-terminal-amber: #d4a54a;
-  --np-terminal-border: rgba(245, 240, 232, 0.09);
-  display: grid;
-  gap: 6px;
-  padding: 8px;
-  border: 1px solid var(--np-rule);
-  border-radius: var(--np-r-sm);
-  background: #0b0907;
-  overflow: hidden;
-}
-.npa-pv-top { display: flex; align-items: center; gap: 12px; padding: 2px 4px 4px; }
-.npa-pv-brand { width: 60px; height: 8px; border-radius: 4px; background: rgba(212, 165, 74, 0.55); }
-.npa-pv-tab { font: 500 9px/1 var(--npt-sans); color: var(--np-terminal-subtle); }
-.npa-pv-tab.is-on { color: var(--np-terminal-text); }
-.npa-pv-tape {
-  display: flex;
-  gap: 14px;
-  padding: 5px 6px;
-  border-radius: 4px;
-  background: #0e0b08;
-  overflow: hidden;
-  white-space: nowrap;
-}
-.npa-pv-tape span { display: inline-flex; align-items: center; gap: 5px; }
-.npa-pv-tape b { font: 500 8.5px/1 var(--npt-mono); color: var(--np-terminal-amber); }
-.npa-pv-tape i { width: 22px; height: 4px; border-radius: 2px; }
-.npa-pv-tape i.up { background: rgba(74, 222, 128, 0.6); }
-.npa-pv-tape i.down { background: rgba(248, 113, 113, 0.6); }
-.npa-pv-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.npa-pv-kpis span { display: grid; gap: 5px; padding: 7px; border-radius: 4px; background: var(--np-terminal-panel); }
-.npa-pv-kpis i { width: 50%; height: 4px; border-radius: 2px; background: rgba(245, 240, 232, 0.144); }
-.npa-pv-kpis b { width: 70%; height: 9px; border-radius: 2px; background: rgba(230, 235, 241, 0.3); }
-.npa-pv-grid { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 6px; height: 150px; }
-.npa-pv-panel {
-  display: grid;
-  align-content: start;
-  gap: 7px;
-  padding: 8px;
-  border-radius: 4px;
-  background: var(--np-terminal-panel);
-  overflow: hidden;
-}
-.npa-pv-row { display: flex; align-items: center; justify-content: space-between; }
-.npa-pv-row b { font: 500 8.5px/1 var(--npt-mono); color: var(--np-terminal-amber); }
-.npa-pv-globe { place-items: center; align-content: center; }
-.npa-pv-globe span {
-  width: 104px;
-  height: 104px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 30% 30%, rgba(74, 222, 128, 0.9) 0 1.5px, transparent 2px),
-    radial-gradient(circle at 36% 40%, rgba(74, 222, 128, 0.9) 0 1.5px, transparent 2px),
-    radial-gradient(circle at 62% 28%, rgba(74, 222, 128, 0.9) 0 1.5px, transparent 2px),
-    radial-gradient(circle at 66% 34%, rgba(212, 165, 74, 0.9) 0 1.5px, transparent 2px),
-    radial-gradient(circle at 70% 56%, rgba(74, 222, 128, 0.9) 0 1.5px, transparent 2px),
-    radial-gradient(circle at 45% 45%, #2a2218, #0d1319 70%);
-  box-shadow: inset -12px -10px 24px rgba(0, 0, 0, 0.6), 0 0 30px rgba(143, 184, 173, 0.08);
-}
-.npa-pv-line { display: grid; gap: 4px; }
-.npa-pv-line i { width: 30%; height: 4px; border-radius: 2px; background: rgba(212, 165, 74, 0.35); }
-.npa-pv-line b { height: 6px; border-radius: 2px; background: rgba(230, 235, 241, 0.22); }
 
 /* ---------- Checkout card ---------- */
 
@@ -369,7 +310,7 @@
     padding-top: 20px;
   }
   .npa-card { position: static; }
-  .npa-features { margin-top: 0; }
+  .npa-preview { margin-top: 0; }
   .npa-title { max-width: none; }
 }
 @media (max-width: 640px) {
@@ -379,8 +320,6 @@
   .npa-main { padding-inline: 16px; }
   .npa-features { grid-template-columns: minmax(0, 1fr); }
   .npa-card { padding: 18px; }
-  .npa-pv-grid { height: 110px; }
-  .npa-pv-globe span { width: 72px; height: 72px; }
 }
 
 /* Shared terminal pieces, in the editorial style on this page. */

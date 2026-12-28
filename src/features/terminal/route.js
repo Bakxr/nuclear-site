@@ -1,3 +1,4 @@
+const PLANS = ["month", "year"];
 const PATHS = { terminal: "/terminal", learn: "/learn" };
 
 export function getAppViewFromLocation(locationLike = globalThis.location) {
@@ -12,6 +13,9 @@ export function getAppViewFromLocation(locationLike = globalThis.location) {
   return "home";
 }
 
-export function buildAppPath(view) {
-  return PATHS[view] || "/";
+// `plan` ("month" | "year") carries the plan a reader picked on the home page
+// to the sign-up page, so they are never shown a different price.
+export function buildAppPath(view, { plan = "" } = {}) {
+  const path = PATHS[view] || "/";
+  return view === "terminal" && PLANS.includes(plan) ? `${path}?plan=${plan}` : path;
 }

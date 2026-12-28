@@ -73,8 +73,8 @@ describe('GET /api/market/quotes?type=predictions', () => {
     await handler(req, res);
 
     const ids = res.body.markets.map((market) => market.id);
-    // The two Iran-stockpile variants collapse to the first (highest-volume) one.
-    expect(ids).toEqual(['pm:poly:a', 'pm:poly:c', 'pm:kalshi:d']);
+    // The already-decided variant (0.1%) gives way to the one still in play.
+    expect(ids).toEqual(['pm:poly:b', 'pm:poly:c', 'pm:kalshi:d']);
   });
 
   it('degrades to an empty list when upstream sources fail', async () => {

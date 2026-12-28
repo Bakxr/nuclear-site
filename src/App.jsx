@@ -27,7 +27,7 @@ import useDialog from "./hooks/useDialog.js";
 import useDocumentMeta from "./hooks/useDocumentMeta.js";
 import { normalizeReactorType } from "./services/plantAPI.js";
 import { groupPlantsByCountry } from "./utils/countries.js";
-import { describePlan, formatAccessDate, getAccountStatusMeta } from "./features/access/accountStatus.js";
+import { describePlan, formatAccessDate, friendlyCodeError, getAccountStatusMeta } from "./features/access/accountStatus.js";
 import UserIcon from "./features/access/UserIcon.jsx";
 import useBillingPortal from "./features/access/useBillingPortal.js";
 import { useTerminalAccess } from "./features/access/context.jsx";
@@ -88,7 +88,7 @@ function AccountAccessDialog({ isOpen, onClose, onOpenTerminal, isMobileViewport
 
   const accessSummary = useMemo(() => {
     if (!isConfigured) {
-      return "Supabase browser auth is not configured in this environment yet.";
+      return "Sign-in is temporarily unavailable. Please try again shortly.";
     }
     if (membershipLoading || accessState === "loading") {
       return "Restoring your session and checking terminal access.";
@@ -104,7 +104,8 @@ function AccountAccessDialog({ isOpen, onClose, onOpenTerminal, isMobileViewport
     return `Signed in as ${user.email}. Your editorial account is live, and you can open the terminal page anytime to manage access.`;
   }, [accessState, isConfigured, membership, membershipLoading, user]);
 
-  async function handleSendCode() {
+  async function handleSendCode(event) {
+    event?.preventDefault();
     setErrorMessage("");
     setSuccessMessage("");
 
@@ -126,7 +127,8 @@ function AccountAccessDialog({ isOpen, onClose, onOpenTerminal, isMobileViewport
     }
   }
 
-  async function handleVerifyCode() {
+  async function handleVerifyCode(event) {
+    event?.preventDefault();
     setErrorMessage("");
     setSuccessMessage("");
 
@@ -143,7 +145,7 @@ function AccountAccessDialog({ isOpen, onClose, onOpenTerminal, isMobileViewport
       setOtpSent(false);
       setSuccessMessage("You're signed in.");
     } catch (error) {
-      setErrorMessage(error.message || "That code could not be verified.");
+      setErrorMessage(friendlyCodeError(error));
     } finally {
       setAuthBusy(false);
     }
@@ -287,7 +289,7 @@ function AccountAccessDialog({ isOpen, onClose, onOpenTerminal, isMobileViewport
 
             {!isConfigured ? (
               <div style={{ borderRadius: "var(--np-r-sm)", border: "1px solid color-mix(in srgb, var(--np-down) 35%, transparent)", background: "color-mix(in srgb, var(--np-down) 8%, transparent)", padding: "13px 14px", fontSize: 13, lineHeight: 1.6, color: "var(--np-down)" }}>
-                Supabase browser auth is not configured yet, so main-page sign-in is unavailable in this environment.
+                Sign-in is temporarily unavailable. Please try again shortly.
               </div>
             ) : null}
 
@@ -298,9 +300,11 @@ function AccountAccessDialog({ isOpen, onClose, onOpenTerminal, isMobileViewport
             ) : null}
 
             {!user ? (
-              <div style={{ display: "grid", gap: 10 }}>
+              <form onSubmit={otpSent ? handleVerifyCode : handleSendCode} noValidate style={{ display: "grid", gap: 10 }}>
                 <input
                   type="email"
+                  aria-label="Email address"
+                  autoComplete="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="Email address"
@@ -321,7 +325,9 @@ function AccountAccessDialog({ isOpen, onClose, onOpenTerminal, isMobileViewport
                   <input
                     type="text"
                     inputMode="numeric"
+                    aria-label="8-digit code"
                     autoComplete="one-time-code"
+                    autoFocus
                     value={code}
                     onChange={(event) => setCode(event.target.value)}
                     placeholder="8-digit code"
@@ -341,8 +347,7 @@ function AccountAccessDialog({ isOpen, onClose, onOpenTerminal, isMobileViewport
                 ) : null}
 
                 <button
-                  type="button"
-                  onClick={otpSent ? handleVerifyCode : handleSendCode}
+                  type="submit"
                   disabled={authBusy || !isConfigured}
                   style={{
                     width: "100%",
@@ -385,7 +390,7 @@ function AccountAccessDialog({ isOpen, onClose, onOpenTerminal, isMobileViewport
                     Resend code
                   </button>
                 ) : null}
-              </div>
+              </form>
             ) : (
               <div style={{ display: "grid", gap: 10 }}>
                 <button
@@ -702,10 +707,10 @@ export default function NuclearPulse() {
     sectionRefs[section]?.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const switchAppView = useCallback((view) => {
+  const switchAppView = useCallback((view, options) => {
     setAppView(view);
     if (typeof window !== "undefined") {
-      const nextUrl = buildAppPath(view);
+      const nextUrl = buildAppPath(view, options);
       if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
         window.history.pushState({}, "", nextUrl);
         window.scrollTo(0, 0);
@@ -1162,7 +1167,7 @@ export default function NuclearPulse() {
 
           <ProSection
             isMobileViewport={isMobileViewport}
-            onOpenTerminal={() => switchAppView("terminal")}
+            onOpenTerminal={(plan) => switchAppView("terminal", { plan })}
             preview={<TerminalEditorialStrip onOpenTerminal={() => switchAppView("terminal")} />}
           />
 
