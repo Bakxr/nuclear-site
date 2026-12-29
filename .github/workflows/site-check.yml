@@ -1,0 +1,51 @@
+name: Site check
+
+# Opens the live site like a reader, four times a day. Silent unless something
+# is broken; see scripts/check-site.mjs.
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      site_url:
+        description: Address to check (use a wrong one to test the alarm)
+        default: https://thenuclearpulse.com
+  pull_request:
+    paths:
+      - scripts/check-site.mjs
+      - .github/workflows/site-check.yml
+
+concurrency: site-check
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Uses the Chrome that GitHub's machines already have.
+      - run: npm install --no-save --no-package-lock --ignore-scripts --prefix "$RUNNER_TEMP/pw" playwright-core@1.66.1 && mkdir -p node_modules && cp -r "$RUNNER_TEMP/pw/node_modules/playwright-core" node_modules/
+      - name: Check the site
+        run: node scripts/check-site.mjs
+        env:
+          # A pull request run only tries the script out; it never raises the alarm.
+          ALARM: ${{ github.event_name != 'pull_request' && '1' || '' }}
+          SITE_URL: ${{ inputs.site_url || 'https://thenuclearpulse.com' }}
+          GITHUB_TOKEN: ${{ github.token }}
+      # GitHub pauses schedules in public repositories after 60 quiet days.
+      # Enabling the workflow again restarts that clock.
+      - name: Keep the schedule on
+        if: github.event_name == 'schedule'
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/site-check.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
