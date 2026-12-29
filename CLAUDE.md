@@ -131,6 +131,11 @@ tests/              Vitest setup
 - `src/data/usPlants.js` maps NRC unit names to plants. A new or renamed unit still shows in the outages table, but has no page until it is added there.
 - Outage history comes from the NRC's yearly status file. It has power levels only, so never state a reason for an outage.
 
+## Site check
+
+- `.github/workflows/site-check.yml` runs `scripts/check-site.mjs` on GitHub four times a day: key pages, prices, news and outage dates, and the JavaScript pages in Chrome at both sizes. A fault seen three times in a row becomes a comment on the open pull request titled "Site alarm: keep this open", which wakes the Claude session watching the site. Do not merge or close that pull request.
+- If you rename a page or change text the script looks for (`PAGES`), update the script.
+
 ## CSP
 
 `vercel.json` sets a Content-Security-Policy on every non-`/api` path. A new third-party script, font, image host or fetch target must be added there, or it will be blocked in production (it still works in `vite dev`, which doesn't send the header). `/api` HTML pages (unsubscribe, confirm, posting page) are exempt because they use inline styles/scripts.
