@@ -10,6 +10,7 @@ const NAV = [
   ["uranium-stocks", "Uranium stocks"],
   ["smr-tracker", "SMR tracker"],
   ["reactor-outages", "Reactor outages"],
+  ["nuclear-plant-restarts", "Plant restarts"],
 ];
 
 // Only promise what the Sunday email carries (buildWeeklyEmail): the main

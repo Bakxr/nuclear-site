@@ -5,9 +5,11 @@
 
 import { REACTOR_TYPES } from "../../src/data/constants.js";
 import { SMR_PROJECTS, SMR_REVIEWED_AT, SMR_STAGE_NAMES, SMR_STATUS_ORDER } from "../../src/data/smrProjects.js";
+import { RESTARTS_REVIEWED_AT } from "../../src/data/plantRestarts.js";
 import { plantBySlug } from "../../src/data/usPlants.js";
 import { formatDate, joinNames } from "./searchPages/layout.js";
 import { describeUnits, fleetSummary, loadFleet } from "./searchPages/outages.js";
+import { restartAnswer, restartStates } from "./searchPages/restarts.js";
 import { loadStocks, monthMovers, pctText } from "./searchPages/stocks.js";
 import { seriesPath } from "./searchPages/stepChart.js";
 import { C, drawPng, frame, h } from "./socialCards.js";
@@ -90,6 +92,17 @@ export function smrCard() {
       mono(String(s.count), { marginLeft: 18 })))));
 }
 
+export function restartsCard(history) {
+  const plants = restartStates(history);
+  const back = plants.filter((p) => p.running);
+  return frame({ eyebrow: "Nuclear plant restarts", date: shortDate(RESTARTS_REVIEWED_AT), height: HEIGHT },
+    title(back.length ? restartAnswer(plants).split(/(?<=\.) /)[0] : "Three closed US nuclear plants are coming back", 56),
+    h("div", { flexDirection: "column", marginTop: "auto" }, plants.map((p) => h("div", { alignItems: "center", height: 78, borderTop: `1px solid ${C.faint}` },
+      h("div", { width: 330, fontSize: 32 }, p.short || p.name),
+      h("div", { width: 400, fontSize: 25, color: C.muted }, p.running ? "Restarted" : p.stage),
+      h("div", { flex: 1, justifyContent: "flex-end", fontSize: 25 }, p.running ? "Done" : p.target)))));
+}
+
 export function learnCard() {
   // VVERs are counted inside PWR, and "Other" is not a design.
   const types = REACTOR_TYPES.filter((r) => !["VVER", "Other"].includes(r.type));
@@ -113,6 +126,7 @@ async function build(page, slug) {
   if (slug) return null;
   if (page === "uranium-stocks") return stocksCard((await loadStocks()).stocks);
   if (page === "smr-tracker") return smrCard();
+  if (page === "nuclear-plant-restarts") return restartsCard(await loadFleet().catch(() => null));
   if (page === "learn") return learnCard();
   return null;
 }

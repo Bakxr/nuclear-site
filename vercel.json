@@ -16,6 +16,10 @@
       "destination": "/api/news?view=outages&plant=:plant"
     },
     {
+      "source": "/nuclear-plant-restarts",
+      "destination": "/api/news?view=restarts"
+    },
+    {
       "source": "/share/:page",
       "destination": "/api/social/card?view=share&page=:page"
     },

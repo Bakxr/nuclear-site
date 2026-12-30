@@ -26,6 +26,7 @@ const PAGES = {
   "/reactor-outages": "Every US reactor",
   "/reactor-outages/salem": "Power output, day by day",
   "/reactor-outages/vogtle": "Power output, day by day",
+  "/nuclear-plant-restarts": "Duane Arnold",
   "/uranium-stocks": "Cameco",
   "/smr-tracker": "BWRX-300",
   "/legal/privacy.html": "Privacy Policy",
