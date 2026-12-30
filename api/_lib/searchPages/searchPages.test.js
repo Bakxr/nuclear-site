@@ -20,6 +20,7 @@ vi.mock('../uranium.js', () => ({ fetchUraniumPrice: async () => null }));
 
 const { parseFleetHistory } = await import('../nrcFleet.js');
 const { findOutages, renderOutagesPage, renderPlantPage } = await import('./outages.js');
+const { renderRestartsPage } = await import('./restarts.js');
 const { summarizeStock } = await import('./stocks.js');
 const { default: news } = await import('../../news.js');
 const { default: quotes } = await import('../../market/quotes.js');
@@ -169,6 +170,27 @@ describe('/reactor-outages', () => {
   });
 });
 
+describe('/nuclear-plant-restarts', () => {
+  it('gives the NRC reading and changes its answer once a plant runs', () => {
+    const waiting = renderRestartsPage(history);
+    expect(waiting).toContain('None is producing power yet.');
+    expect(waiting).toContain('Not yet. The NRC report for December 23, 2026 shows it at 0% power.');
+    const started = renderRestartsPage({ ...history, units: { ...history.units, Palisades: [0, 0, 5, 30] } });
+    expect(started).toContain('Palisades has restarted. Still to come: Crane (second half of 2027) and Duane Arnold (late 2028 or 2029).');
+    expect(started).toContain('Yes, it has restarted. The NRC report for December 23, 2026 shows it at 30% power.');
+    expect(started).not.toContain('None is producing');
+  });
+
+  it('still answers when the NRC data is unavailable', async () => {
+    fetchNrcFleetHistory.mockResolvedValue(null);
+    fetchNrcFleetStatus.mockResolvedValue(null);
+    const { statusCode, body } = await get(news, { view: 'restarts' });
+    expect(statusCode).toBe(200);
+    expect(body).toContain('<link rel="canonical" href="https://thenuclearpulse.com/nuclear-plant-restarts" />');
+    expect(body).not.toMatch(/undefined|NaN|null|NRC report for/);
+  });
+});
+
 describe('/uranium-stocks', () => {
   const points = Array.from({ length: 126 }, (_, i) => ({
     date: new Date(Date.UTC(2026, 6, 1) + i * 86400000).toISOString().slice(0, 10), close: 100 + i,
@@ -199,7 +221,7 @@ describe('static output', () => {
   it('lists every page in the sitemap once', () => {
     execFileSync('node', ['scripts/build-seo-pages.mjs']);
     const urls = [...readFileSync('public/sitemap.xml', 'utf8').matchAll(/<loc>([^<]+)/g)].map((m) => m[1]);
-    expect(urls).toHaveLength(6 + US_PLANTS.length);
+    expect(urls).toHaveLength(7 + US_PLANTS.length);
     expect(new Set(urls).size).toBe(urls.length);
   });
 

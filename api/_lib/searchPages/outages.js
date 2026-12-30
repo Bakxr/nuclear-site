@@ -254,7 +254,7 @@ export function renderPlantPage(plant, history) {
     <div class="stats">
       ${units.map((u) => `<div class="stat"><b>${u.power}%</b><span>${esc(u.unit)}</span></div>`).join("")}
     </div>
-    ${plant.note ? `<p class="note">${esc(plant.note)}</p>` : ""}
+    ${plant.note ? `<p class="note">${esc(plant.note)}${plant.awaitingRestart ? ` <a href="/nuclear-plant-restarts#${plant.slug}">What is left before the restart</a>` : ""}</p>` : ""}
     ${dates.length > 1 ? `<section class="group" aria-labelledby="history">
       <h2 id="history">Power output, day by day</h2>
       ${units.map((u) => `<h3>${esc(u.unit)} <span class="meta">averaged ${average(u)}% from ${period}</span></h3>

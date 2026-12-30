@@ -27,7 +27,7 @@ describe("/share preview images", () => {
     fetchPriceHistories.mockReset().mockImplementation(async (t) => prices(t));
   });
 
-  it.each([["reactor-outages"], ["reactor-outages", "salem"], ["uranium-stocks"], ["smr-tracker"], ["learn"]])("draws %s %s at 1200×630", async (page, plant) => {
+  it.each([["reactor-outages"], ["reactor-outages", "salem"], ["uranium-stocks"], ["smr-tracker"], ["nuclear-plant-restarts"], ["learn"]])("draws %s %s at 1200×630", async (page, plant) => {
     const res = await get(page, plant);
     expect(res.statusCode).toBe(200);
     expect(res.headers["Content-Type"]).toBe("image/png");

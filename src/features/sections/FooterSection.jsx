@@ -10,6 +10,7 @@ const PAGES = [
   ["Uranium stocks", "/uranium-stocks"],
   ["SMR tracker", "/smr-tracker"],
   ["Reactor outages", "/reactor-outages"],
+  ["Plant restarts", "/nuclear-plant-restarts"],
   ["Learn", "/learn"],
   ["Terminal", "/terminal"],
 ];

@@ -4,7 +4,7 @@
 //
 //   /smr-tracker   /sitemap.xml
 //
-// /uranium-stocks and /reactor-outages are rendered per request instead, so
+// /uranium-stocks, /reactor-outages and /nuclear-plant-restarts are rendered per request instead, so
 // today's figures are in the HTML (api/_lib/searchPages/).
 //
 // Output is git-ignored; this runs on every build.
@@ -14,6 +14,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITE, esc, formatDate, joinNames, layout } from "../api/_lib/searchPages/layout.js";
 import { SMR_PROJECTS, SMR_REVIEWED_AT, SMR_STAGE_NAMES, SMR_STATUS_ORDER, compareSmrProjects } from "../src/data/smrProjects.js";
+import { RESTARTS_REVIEWED_AT } from "../src/data/plantRestarts.js";
 import { US_PLANTS } from "../src/data/usPlants.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
@@ -99,7 +100,7 @@ function smrTrackerPage() {
 // ── /sitemap.xml ─────────────────────────────────────────────────────────
 function sitemap() {
   const urls = [
-    ["/"], ["/uranium-stocks"], ["/smr-tracker", SMR_REVIEWED_AT], ["/reactor-outages"], ["/learn"], ["/terminal"],
+    ["/"], ["/uranium-stocks"], ["/smr-tracker", SMR_REVIEWED_AT], ["/reactor-outages"], ["/nuclear-plant-restarts", RESTARTS_REVIEWED_AT], ["/learn"], ["/terminal"],
     ...US_PLANTS.map((p) => [`/reactor-outages/${p.slug}`]),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -110,7 +111,7 @@ ${urls.map(([path, lastmod]) => `  <url><loc>${SITE}${path}</loc>${lastmod ? `<l
 }
 
 // Left over from older builds: a static file here would win over the live page.
-for (const old of ["uranium-stocks", "reactor-outages"]) rmSync(join(ROOT, old), { recursive: true, force: true });
+for (const old of ["uranium-stocks", "reactor-outages", "nuclear-plant-restarts"]) rmSync(join(ROOT, old), { recursive: true, force: true });
 mkdirSync(join(ROOT, "smr-tracker"), { recursive: true });
 writeFileSync(join(ROOT, "smr-tracker", "index.html"), smrTrackerPage());
 writeFileSync(join(ROOT, "sitemap.xml"), sitemap());
